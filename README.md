@@ -1,0 +1,84 @@
+# Corral-Mini
+
+A faithful ~25% subsample of the [CORRAL](https://huggingface.co/datasets/jablonkagroup/corral_runs_reports)
+agentic-science benchmark. Corral-mini is built to **preserve the leaderboard** —
+the ranking of systems and their per-environment scores — at roughly a quarter of
+the evaluation cost.
+
+## What it does
+
+Given the per-trial results of the 6 reference systems (3 models × 2 agent types)
+on the full benchmark, the pipeline:
+
+1. **Loads** the results from HuggingFace and flattens the nested `Task Results`
+   into one row per trial.
+2. **Scores each item** by difficulty, discrimination, and trial-variance.
+3. **Selects ~25%** of tasks: small environments are kept whole; large ones
+   (spectra, wetlab, retro) absorb the cut via difficulty-stratified random
+   sampling so the benchmark-level budget lands at 25%.
+4. **Validates fidelity**: ranking preserved (Kendall τ, zero inversions, overall
+   and per-environment) and per-environment scores within a size-aware 2σ
+   tolerance.
+5. **Emits** a task manifest, a fidelity report, and paper-ready figures.
+
+On the real data (workflow verbosity, default seed) corral-mini keeps **224/901
+tasks (24.9%)** with **Kendall τ = 1.0, zero ranking inversions**, and a mean
+per-environment Pass@5 delta of **0.014**.
+
+## Install
+
+```bash
+uv venv && uv pip install -e ".[dev]"
+```
+
+## Regenerate the benchmark
+
+```bash
+# Downloads results from HF on first run (needs HF access; see .env.example),
+# caches to data/reports.jsonl, then runs the full pipeline.
+uv run python pipeline.py --frac=0.25
+```
+
+Useful flags:
+
+| flag | default | meaning |
+|---|---|---|
+| `--verbosity` | `workflow` | tool-verbosity condition (`brief`/`workflow`/`comprehensive`) |
+| `--frac` | `0.25` | benchmark-level keep fraction |
+| `--protect_max` | `30` | environments with ≤ this many items are kept whole |
+| `--method` | `random` | `random` (Approach B, default) or `discrimination` (Approach A) |
+| `--tolerance` | `0.05` | base per-env score tolerance floor (2σ band applied on top) |
+| `--seed` | `20260611` | RNG seed (selection is fully reproducible) |
+
+## Outputs
+
+```
+results/
+├── manifest/corral_mini_tasks.json   # selected task IDs per scope + per-item stats
+├── report/fidelity_report.md         # verdict, ranking, score deltas
+└── figures/                          # cell scatter + per-env delta bars
+```
+
+The manifest is the core artifact: `scopes[<env-Lk>].item_ids` lists the selected
+task IDs for each environment/scope, with per-item difficulty/discrimination for
+traceability.
+
+## Methodology
+
+The full reasoning — metrics, the fidelity criterion, design decisions, and
+limitations — is in [`docs/methodology-and-concepts.md`](docs/methodology-and-concepts.md).
+The design spec (including the real-data revisions) is under
+[`docs/superpowers/specs/`](docs/superpowers/specs/).
+
+In brief: each task is run 5× (Pass@5 is the headline metric). Selection uses
+difficulty-stratified **random** sampling (unbiased for per-system scores) rather
+than discrimination-aware sampling (which preserves ranking but inflates score
+spread). The fidelity gate is statistically honest: a flat per-cell ±0.05
+tolerance is unachievable for a binary metric at this sample size, so the gate
+checks ranking plus **per-environment** scores within a **size-aware 2σ** band.
+
+## Tests
+
+```bash
+uv run pytest -q
+```
