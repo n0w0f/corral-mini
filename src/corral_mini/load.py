@@ -1,6 +1,10 @@
 """Load CORRAL results and flatten to the long per-trial table."""
 import json
+import os
+from pathlib import Path
+
 import pandas as pd
+from dotenv import load_dotenv
 from loguru import logger
 
 _VERBOSITY_COL = "Tool Verbosity"
@@ -52,3 +56,40 @@ def flatten_reports(reports: pd.DataFrame, verbosity: str | None = None) -> pd.D
     logger.info(f"Flattened to {len(long):,} trial rows "
                 f"({long['item_id'].nunique()} items, {long['system'].nunique()} systems)")
     return long
+
+
+HF_REPO_REPORTS = "jablonkagroup/corral_runs_reports"
+DEFAULT_CACHE = Path("data/reports.jsonl")
+
+
+def download_reports_from_hf(cache_path: Path = DEFAULT_CACHE) -> pd.DataFrame:
+    """Download all report configs from HF, decode Task Results, cache to jsonl."""
+    from datasets import get_dataset_config_names, load_dataset  # local import: heavy dep
+
+    load_dotenv()
+    token = os.getenv("HF_TOKEN")
+    configs = get_dataset_config_names(HF_REPO_REPORTS, token=token)
+    logger.info(f"Found {len(configs)} configs on {HF_REPO_REPORTS}")
+    frames = []
+    for cname in configs:
+        ds = load_dataset(HF_REPO_REPORTS, name=cname, token=token, split="train")
+        cdf = ds.to_pandas()
+        if "Task Results" in cdf.columns:
+            cdf["Task Results"] = cdf["Task Results"].apply(
+                lambda v: json.loads(v) if isinstance(v, str) else v
+            )
+        frames.append(cdf)
+    combined = pd.concat(frames, ignore_index=True)
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    combined.to_json(cache_path, orient="records", lines=True, force_ascii=False)
+    logger.success(f"Cached {len(combined):,} rows to {cache_path}")
+    return combined
+
+
+def load_reports_cached(cache_path: Path = DEFAULT_CACHE) -> pd.DataFrame:
+    """Load cached reports.jsonl, downloading first if absent."""
+    cache_path = Path(cache_path)
+    if not cache_path.exists():
+        logger.warning(f"{cache_path} missing — downloading from HF")
+        return download_reports_from_hf(cache_path)
+    return pd.read_json(cache_path, lines=True)
