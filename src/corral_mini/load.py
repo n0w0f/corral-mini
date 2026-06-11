@@ -63,17 +63,27 @@ DEFAULT_CACHE = Path("data/reports.jsonl")
 
 
 def download_reports_from_hf(cache_path: Path = DEFAULT_CACHE) -> pd.DataFrame:
-    """Download all report configs from HF, decode Task Results, cache to jsonl."""
-    from datasets import get_dataset_config_names, load_dataset  # local import: heavy dep
+    """Download all report parquet files from HF, decode Task Results, cache to jsonl.
+
+    The reports dataset stores one parquet per ``model-environment`` config. We read
+    each parquet directly with pandas rather than ``datasets.load_dataset`` because the
+    shards have inconsistent Arrow schemas (e.g. a column typed ``int64`` in one shard
+    and ``null`` in another), which makes ``load_dataset`` fail on schema unification.
+    Reading per-file and concatenating in pandas sidesteps that.
+    """
+    from huggingface_hub import HfApi, hf_hub_download  # local import: heavy dep
 
     load_dotenv()
     token = os.getenv("HF_TOKEN")
-    configs = get_dataset_config_names(HF_REPO_REPORTS, token=token)
-    logger.info(f"Found {len(configs)} configs on {HF_REPO_REPORTS}")
+    api = HfApi()
+    files = api.list_repo_files(HF_REPO_REPORTS, repo_type="dataset", token=token)
+    parquet_files = sorted(f for f in files if f.endswith(".parquet"))
+    logger.info(f"Found {len(parquet_files)} parquet files on {HF_REPO_REPORTS}")
+
     frames = []
-    for cname in configs:
-        ds = load_dataset(HF_REPO_REPORTS, name=cname, token=token, split="train")
-        cdf = ds.to_pandas()
+    for pf in parquet_files:
+        local = hf_hub_download(HF_REPO_REPORTS, pf, repo_type="dataset", token=token)
+        cdf = pd.read_parquet(local)
         if "Task Results" in cdf.columns:
             cdf["Task Results"] = cdf["Task Results"].apply(
                 lambda v: json.loads(v) if isinstance(v, str) else v

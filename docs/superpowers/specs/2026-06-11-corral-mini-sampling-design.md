@@ -1,8 +1,44 @@
 # Corral-Mini: Subsampling Methodology — Design Spec
 
 **Date:** 2026-06-11
-**Status:** Approved for planning
+**Status:** Revised after real-data validation (see §0)
 **Author:** brainstorming session
+
+## 0. Revision — Real-Data Findings (2026-06-11)
+
+The original design (Approach A, flat 25% per scope, per-cell ±0.05 gate) was
+implemented and run against the real dataset (`workflow` verbosity, 6 systems,
+901 scope×item pairs). Three findings forced revisions, recorded here for
+provenance. The sections below have been updated to match; this section
+explains *why*.
+
+1. **Approach A inflated score spread.** Discrimination-aware selection prefers
+   items where strong systems pass and weak ones fail, which preserved ranking
+   (τ=1.0) but pushed strong systems up and weak ones down (overall Pass@5
+   deltas up to ±0.19). **Decision:** switch the default to **Approach B**
+   (difficulty-stratified *random*, no discrimination preference), which is
+   unbiased for per-system scores. Empirically B gave τ=1.0 and roughly half
+   the per-env score error of A. Approach A is retained as an optional mode.
+
+2. **The flat per-cell ±0.05 gate is statistically impossible at 25%.** Pass@5
+   is binary per item; a cell with n≈14 kept items has binomial SE≈0.13 at
+   p=0.5, so a ±0.05 per-cell tolerance fails on noise alone regardless of
+   method. **Decision:** the score gate operates at the **environment** level
+   (not per scope×system cell), with a **size-aware tolerance**
+   `tol_env = max(0.05, sqrt(0.25 / n_kept_env))`. Per-cell deltas are still
+   reported as diagnostics, just not gated.
+
+3. **Tiny environments cannot be subsampled at all.** afm/ml/md/catalyst have
+   so few items that any cut makes their score pure noise. **Decision:** fix the
+   **25% budget at the benchmark level** and protect small environments
+   (≤ `protect_max` items, default 30) by keeping them whole; the entire cut is
+   absorbed by the large environments (retro, wetlab, spectra). On the real data
+   this protects 117 items across 5 envs and lands at exactly 25% overall
+   (224–225 / 901), with only ~2/48 env×system cells exceeding the size-aware
+   tolerance.
+
+The canonical verbosity is **`workflow`** (the data ships brief / workflow /
+comprehensive; one is chosen per §2, others available via flag).
 
 ## 1. Problem & Goal
 
@@ -22,29 +58,40 @@ The selection is driven by the existing results of **3 models × 2 agent types
 - **Granularity:** question-level sampling *within every scope*. All
   environments and scopes are retained; we pick the best subset of questions
   inside each scope (full coverage of the task taxonomy preserved).
-- **Target size:** ~25% of tasks overall.
-- **Small-scope floor:** scopes with `n ≤ 4` items are kept whole (afm levels,
-  samplemath, catalyst, ml, corral_md). The 25% target applies to large scopes
-  (spectra L1/L2 = 20 each, wetlab levels = 10, retro levels = 8, resistor = 6)
-  and to the overall budget.
+- **Target size:** **25% at the benchmark level** (overall budget), not a flat
+  25% per scope.
+- **Small-environment protection:** environments whose total item count is
+  ≤ `protect_max` (default **30**) are **kept whole** (on real data: ml=15,
+  md=19, catalyst=24, afm=29, resistor=30). The entire 25% cut is absorbed by
+  the **large environments** (retro=124, wetlab=220, spectra=440), each
+  subsampled at the fraction needed to hit the benchmark-level budget
+  (≈14% on real data). This concentrates cuts where they are statistically
+  harmless and protects fragile small environments. Within a kept large
+  environment, the per-scope keep fraction is uniform.
 - **Reproducible & seeded:** the manifest is regenerable; selection is
-  deterministic given a seed.
-- **Does not overfit to the current 3 models:** selection uses difficulty +
-  discrimination, not direct greedy fit to these systems (greedy is an optional
-  fallback only).
+  deterministic given a seed (stable SHA-256 hash, not Python's randomized
+  `hash()`).
+- **Does not overfit to the current 3 models:** the default selection
+  (Approach B) is difficulty-stratified **random** — it does not fit to these
+  6 systems at all. Approach A (discrimination-aware) and C (greedy) are
+  optional modes, more model-dependent, off by default.
 
 ## 3. Success Criteria (Fidelity Gate)
 
 Validated empirically by recomputing metrics on the mini set vs. full.
 
-| Metric | Gate | Criterion |
+| Check | Gate | Criterion |
 |---|---|---|
-| **Pass@5** | hard | Ranking preserved (Kendall-τ ≈ 1, **0 inversions** among the 6 systems) **and** per-cell (env×scope×system) mean within **±0.05** |
-| **Average score** | secondary | Ranking preserved (τ ≈ 1) — guards against pass@5 saturation fragility |
+| **Ranking (Pass@5)** | hard | Preserved at **overall** and **per-environment** level: Kendall-τ ≈ 1, **0 inversions** among the 6 systems (ties at <0.01 exempt) |
+| **Per-environment score (Pass@5)** | hard | Each env×system mean within **size-aware tolerance** `tol_env = max(0.05, sqrt(0.25 / n_kept_env))` |
+| **Per-cell score (scope×system)** | report only | Reported as a diagnostic; **not gated** (binary-Pass@5 binomial noise dominates at 25%) |
+| **Average score** | secondary | Ranking preserved (τ ≈ 1) — guards against Pass@5 saturation fragility |
 | **Pass^5** | report only | Reported for transparency; not optimized against (too noisy at 5 trials) |
 
-Ranking checked at three levels: overall, per-environment, per-scope.
-Robustness: repeat across seeds to show stability.
+Scores are aggregated **item-weighted within an environment** (so a 440-item
+env and a 15-item env are each measured on their own items; the per-env results
+are then what the gate checks). Robustness: repeat across seeds and report
+the variation of τ and per-env deltas.
 
 ## 4. Data Model
 
@@ -76,31 +123,53 @@ Per `item_id`, aggregating over the 6 systems:
 - **degenerate flags** — `d_i ≈ 0` or `d_i ≈ 1` items carry ~zero ranking
   information; eligible to drop first.
 
-## 6. Selection — Approach A (stratified + discrimination-aware)
+## 6. Selection
 
-For each scope independently:
+### Budget allocation (benchmark-level 25%)
 
-1. `k = max(min_floor, round(0.25 × n))`; scopes with `n ≤ 4` kept whole.
-2. Stratify items into difficulty bands (terciles/quartiles on `d_i`).
-3. Within bands, rank by discrimination `r_i` (down-weight high-variance
-   `v_i`) and select proportionally so the kept set's **Pass@5 mean matches
-   the scope's full Pass@5 mean** (score protection) while favoring
-   high-discrimination items (ranking protection).
-4. Deterministic given seed.
+1. Compute total scope×item pairs `N` and budget `B = round(0.25 × N)`.
+2. Environments with total items ≤ `protect_max` (default 30) are **kept
+   whole**; their items count against `B`.
+3. The remaining budget `B − protected` is spread over the large environments;
+   each large environment's scopes are subsampled at a uniform fraction
+   `frac_large = (B − protected) / large_total` so the benchmark-level total
+   lands at 25%.
 
-**Optional fallback (Approach C):** if validation finds any scope failing the
-±0.05 / inversion gate, run a greedy forward-selection tightening pass on
-*only* the failing scopes, minimizing the fidelity error directly. Off by
-default; logged when triggered.
+### Approach B — difficulty-stratified random (DEFAULT)
+
+For each subsampled scope, with keep-count `k = max(min_floor, round(frac × n))`:
+
+1. Stratify items into difficulty terciles on `d_i` (rank-based bands).
+2. Allocate `k` proportionally across bands.
+3. Within each band, pick items **uniformly at random** (seeded). No
+   discrimination preference → unbiased per-system scores.
+4. Deterministic given seed (stable SHA-256 per scope).
+
+### Approach A — discrimination-aware (OPTIONAL mode)
+
+As above, but within bands rank by `r_i − v_i − 10·[degenerate]` instead of
+random. Preserves ranking strongly but inflates score spread (§0.1); use only
+when corral-mini is treated purely as a ranking benchmark.
+
+### Approach C — greedy (OPTIONAL fallback)
+
+If an environment fails the gate, a greedy forward-selection pass minimizing
+per-env fidelity error directly. Off by default; logged when triggered; most
+model-dependent.
 
 ## 7. Validation
 
-- Recompute Pass@5 (and average-score, Pass^5) per system on mini set.
-- **Ranking:** Kendall-τ & Spearman, mini vs full — overall / per-env /
-  per-scope; explicit inversion count among the 6 systems.
-- **Scores:** per-cell delta table; assert ≤ ±0.05 (Pass@5); report max/mean.
-- **Robustness:** repeat across N seeds; report variance of deltas & τ.
-- Failing cells are reported (and optionally trigger §6 fallback).
+- Recompute Pass@5 (and average-score, Pass^5) on the mini set, aggregated
+  **item-weighted within environment**.
+- **Ranking (hard):** Kendall-τ & Spearman, mini vs full, at **overall** and
+  **per-environment** level; explicit inversion count among the 6 systems
+  (ties < 0.01 exempt).
+- **Per-env score (hard):** env×system deltas vs size-aware tolerance
+  `max(0.05, sqrt(0.25 / n_kept_env))`.
+- **Per-cell score (diagnostic):** scope×system delta table; reported, not
+  gated.
+- **Robustness:** repeat across N seeds; report variation of τ and per-env
+  deltas.
 
 ## 8. Deliverables
 
