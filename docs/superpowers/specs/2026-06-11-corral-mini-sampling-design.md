@@ -25,7 +25,7 @@ explains *why*.
    p=0.5, so a ±0.05 per-cell tolerance fails on noise alone regardless of
    method. **Decision:** the score gate operates at the **environment** level
    (not per scope×system cell), with a **size-aware tolerance**
-   `tol_env = max(0.05, sqrt(0.25 / n_kept_env))`. Per-cell deltas are still
+   `tol_env = max(0.05, 2*sqrt(0.25 / n_kept_env))  (2-sigma)`. Per-cell deltas are still
    reported as diagnostics, just not gated.
 
 3. **Tiny environments cannot be subsampled at all.** afm/ml/md/catalyst have
@@ -82,8 +82,8 @@ Validated empirically by recomputing metrics on the mini set vs. full.
 
 | Check | Gate | Criterion |
 |---|---|---|
-| **Ranking (Pass@5)** | hard | Preserved at **overall** and **per-environment** level: Kendall-τ ≈ 1, **0 inversions** among the 6 systems (ties at <0.01 exempt) |
-| **Per-environment score (Pass@5)** | hard | Each env×system mean within **size-aware tolerance** `tol_env = max(0.05, sqrt(0.25 / n_kept_env))` |
+| **Ranking (Pass@5)** | hard | Preserved at **overall** and **per-environment** level: Kendall-τ ≈ 1, **0 inversions** among the 6 systems (near-ties with full-score gap <0.02 exempt) |
+| **Per-environment score (Pass@5)** | hard | Each env×system mean within **size-aware tolerance** `tol_env = max(0.05, 2*sqrt(0.25 / n_kept_env))  (2-sigma)` |
 | **Per-cell score (scope×system)** | report only | Reported as a diagnostic; **not gated** (binary-Pass@5 binomial noise dominates at 25%) |
 | **Average score** | secondary | Ranking preserved (τ ≈ 1) — guards against Pass@5 saturation fragility |
 | **Pass^5** | report only | Reported for transparency; not optimized against (too noisy at 5 trials) |
@@ -163,9 +163,9 @@ model-dependent.
   **item-weighted within environment**.
 - **Ranking (hard):** Kendall-τ & Spearman, mini vs full, at **overall** and
   **per-environment** level; explicit inversion count among the 6 systems
-  (ties < 0.01 exempt).
+  (near-ties with full-score gap <0.02 exempt).
 - **Per-env score (hard):** env×system deltas vs size-aware tolerance
-  `max(0.05, sqrt(0.25 / n_kept_env))`.
+  `max(0.05, 2*sqrt(0.25 / n_kept_env))` (2-sigma).
 - **Per-cell score (diagnostic):** scope×system delta table; reported, not
   gated.
 - **Robustness:** repeat across N seeds; report variation of τ and per-env

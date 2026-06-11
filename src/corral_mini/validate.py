@@ -67,11 +67,13 @@ def _per_env_score_report(
     common = full_es.index.intersection(mini_es.index)
     deltas = (mini_es.reindex(common) - full_es.reindex(common)).abs()
 
-    # kept items per env -> size-aware tolerance
+    # kept (scope, item) cells per env -> size-aware tolerance. Count CELLS, not
+    # unique item_ids: scores are item-weighted over (scope, item) cells, and an
+    # item_id can recur across scopes within an env, so nunique() would undercount.
     kept_items = (
         mini[["scope", "item_id"]].drop_duplicates().assign(
             env=lambda d: d["scope"].map(_env_of)
-        ).groupby("env")["item_id"].nunique()
+        ).groupby("env").size()
     )
     df = deltas.reset_index()
     df.columns = ["env", "system", "delta"]
