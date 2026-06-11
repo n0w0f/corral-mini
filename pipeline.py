@@ -10,13 +10,9 @@ from corral_mini.validate import validate_fidelity
 from corral_mini.manifest import build_manifest, write_manifest
 from corral_mini.report import render_fidelity_report
 from corral_mini.figures import (
-    plot_cell_scatter,
-    plot_score_delta_bars,
     plot_score_delta_bars_seeded,
     plot_score_change_heatmap,
-    plot_difficulty_distribution,
     plot_tolerance_distribution,
-    plot_strategy_comparison,
     plot_strategy_scatter,
 )
 
@@ -110,40 +106,29 @@ def run_pipeline(
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(md)
 
+    # Four figures, each answering a distinct question:
     fig_dir = output_dir / "figures"
-    plot_cell_scatter(long, mini, fig_dir / "cell_scatter_pass_at_k.png", "pass_at_k")
-    plot_score_delta_bars(long, mini, fig_dir / "score_delta_bars_pass_at_k.png",
-                          "pass_at_k", tolerance)
-    plot_score_change_heatmap(long, mini, fig_dir / "score_change_heatmap_abs.png",
-                              "pass_at_k", relative=False)
-    plot_score_change_heatmap(long, mini, fig_dir / "score_change_heatmap_pct.png",
-                              "pass_at_k", relative=True)
-    # difficulty plot on the largest *subsampled* scope (where the sampler does
-    # real work) — protected scopes are kept whole so show no selection effect.
-    selected_scopes = set(selected["scope"])
-    subsampled = [s for s in selected_scopes
-                  if len(selected[selected.scope == s]) < len(stats[stats.scope == s])]
-    demo_scope = max(subsampled, key=lambda s: (stats.scope == s).sum()) if subsampled else None
-    plot_difficulty_distribution(stats, selected,
-                                 fig_dir / "difficulty_distribution.png",
-                                 scope=demo_scope)
-    plot_tolerance_distribution(selected, fig_dir / "tolerance_distribution.png",
-                                base_tol=tolerance)
 
-    # strategy comparison: summary bars + overlaid per-cell scatter (answers
-    # "why does uniform do as well as stratified?")
-    comparison, minis_by_strategy = _compare_strategies(
-        long, stats, frac, protect_max, min_env_keep, tolerance, seed)
-    plot_strategy_comparison(comparison, fig_dir / "strategy_comparison.png")
-    plot_strategy_scatter(long, minis_by_strategy,
-                          fig_dir / "strategy_scatter.png", "pass_at_k")
-
-    # seed-averaged per-env fidelity with error bars
+    # 1. Headline result: seed-averaged per-env fidelity vs each env's tolerance.
     seed_minis = _minis_across_seeds(long, stats, frac, protect_max,
                                      min_env_keep, method, list(seed_sweep))
     plot_score_delta_bars_seeded(long, seed_minis,
                                  fig_dir / "score_delta_bars_seeded.png",
                                  "pass_at_k", tolerance)
+
+    # 2. Why this method: faceted full-vs-mini scatter across selection strategies.
+    _, minis_by_strategy = _compare_strategies(
+        long, stats, frac, protect_max, min_env_keep, tolerance, seed)
+    plot_strategy_scatter(long, minis_by_strategy,
+                          fig_dir / "strategy_scatter.png", "pass_at_k")
+
+    # 3. Where residual change lives: scope×system score-change heatmap.
+    plot_score_change_heatmap(long, mini, fig_dir / "score_change_heatmap_abs.png",
+                              "pass_at_k", relative=False)
+
+    # 4. How the gate scales: per-env size-aware tolerances used.
+    plot_tolerance_distribution(selected, fig_dir / "tolerance_distribution.png",
+                                base_tol=tolerance)
 
     verdict = "PASS" if report["passed"] else "FAIL"
     logger.info(f"Fidelity gate: {verdict}  "

@@ -30,7 +30,8 @@ def test_pipeline_runs_and_writes_outputs(tmp_path):
 
     assert (outdir / "manifest" / "corral_mini_tasks.json").exists()
     assert (outdir / "report" / "fidelity_report.md").exists()
-    assert (outdir / "figures" / "cell_scatter_pass_at_k.png").exists()
+    assert (outdir / "figures" / "score_delta_bars_seeded.png").exists()
+    assert (outdir / "figures" / "strategy_scatter.png").exists()
     manifest = json.loads((outdir / "manifest" / "corral_mini_tasks.json").read_text())
     # afm (3 items) is a small env -> protected, kept whole
     assert manifest["scopes"]["afm-L1"]["kept"] == 3

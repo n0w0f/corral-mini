@@ -16,8 +16,8 @@
 - Ranking inversions: 0
 - Max |env delta|: 0.0955
 - Mean |env delta|: 0.0154
-- Env cells over size-aware tolerance: 0/48
-- (diagnostic) scope×system cells over base tol: 24/102, max |cell delta| 0.2500
+- Env×system pairs over size-aware tolerance: 0/48
+- (diagnostic) scope×system pairs over base tol: 24/102, max |Δ per pair| 0.2500
 
 
 ### Average score (secondary)
@@ -27,5 +27,5 @@
 - Ranking inversions: 0
 - Max |env delta|: 0.0818
 - Mean |env delta|: 0.0115
-- Env cells over size-aware tolerance: 0/48
-- (diagnostic) scope×system cells over base tol: 24/102, max |cell delta| 0.2000
+- Env×system pairs over size-aware tolerance: 0/48
+- (diagnostic) scope×system pairs over base tol: 24/102, max |Δ per pair| 0.2000

@@ -17,10 +17,7 @@ from .metrics import cell_metric
 
 la.get_style("main")
 
-# tercile colors matching the difficulty-band scheme (hard / medium / easy)
-_BAND_COLORS = ["#9bb8d3", "#a9c4a0", "#e0a99b"]
-_BAND_LABELS = ["hard", "medium", "easy"]
-_SMALL_N = 5  # cells with fewer kept items than this are flagged as noisy
+_SMALL_N = 5  # scopes with fewer kept items than this are flagged as noisy
 
 
 def _env_of(scope: str) -> str:
@@ -43,76 +40,6 @@ def _cell_table(full, mini, metric: str):
     fc = cell_metric(full, metric).rename("full").reset_index()
     mc = cell_metric(mini, metric).rename("mini").reset_index()
     return fc.merge(mc, on=["scope", "system"])
-
-
-def plot_cell_scatter(full, mini, out_path: Path, metric: str = "pass_at_k") -> None:
-    """Scatter of mini vs full score per scope×system pair, **colored by full
-    Pass@5 level** and **sized by kept-sample size**.
-
-    One point = one scope evaluated on one model-agent system. Coloring by the
-    score level shows whether high-scoring (saturated) pairs drift differently
-    from low-scoring ones; sizing by n makes small-sample scatter visually obvious.
-    """
-    m = _cell_table(full, mini, metric)
-    # kept items per scope, to size the dots
-    kept = mini[["scope", "item_id"]].drop_duplicates().groupby("scope").size()
-    m["n_kept"] = m["scope"].map(kept).fillna(1)
-
-    x, y = m["full"].values, m["mini"].values
-    tau_pair = kendalltau(x, y).statistic if len(x) > 1 else 1.0
-
-    fig, ax = plt.subplots(figsize=(la.ONE_COL_WIDTH + 1.2, la.ONE_COL_WIDTH + 1.2))
-    sizes = 12 + (m["n_kept"].values / m["n_kept"].max()) * 90
-    sc = ax.scatter(x, y, c=m["full"].values, cmap="viridis", s=sizes,
-                    alpha=0.8, edgecolor="white", linewidth=0.3, vmin=0, vmax=1)
-    la.add_identity(ax, color="0.4", ls="--", lw=1)
-    ax.set_xlabel(f"Full {metric}")
-    ax.set_ylabel(f"Mini {metric}")
-    ax.set_xlim(-0.02, 1.02)
-    ax.set_ylim(-0.02, 1.02)
-    ax.set_title(f"Fidelity per scope×system pair\ntau={tau_pair:.3f}  "
-                 f"(1 point = 1 scope×system; dot size = kept n)", fontsize=9)
-    cbar = fig.colorbar(sc, ax=ax, shrink=0.85)
-    cbar.set_label(f"full {metric} level", fontsize=8)
-    _save(fig, out_path)
-
-
-def plot_score_delta_bars(full, mini, out_path: Path, metric: str = "pass_at_k",
-                          tolerance: float = 0.05) -> None:
-    """Per-environment mean |delta| bars against each env's **own** size-aware
-    tolerance (not a flat line). Protected (kept-whole) envs are hatched and
-    labelled, since their zero delta is by construction, not a fidelity result.
-    """
-    m = _cell_table(full, mini, metric)
-    m["env"] = m["scope"].map(_env_of)
-    m["abs_delta"] = (m["mini"] - m["full"]).abs()
-
-    kept = mini[["scope", "item_id"]].drop_duplicates().assign(
-        env=lambda d: d["scope"].map(_env_of)).groupby("env").size()
-    full_n = full[["scope", "item_id"]].drop_duplicates().assign(
-        env=lambda d: d["scope"].map(_env_of)).groupby("env").size()
-
-    by_env = m.groupby("env")["abs_delta"].mean().sort_values(ascending=False)
-    envs = by_env.index.tolist()
-    tols = [_size_aware_tol(int(kept.get(e, 1)), tolerance) for e in envs]
-    protected = [bool(kept.get(e, 0) == full_n.get(e, -1)) for e in envs]
-
-    fig, ax = plt.subplots(figsize=(la.TWO_COL_WIDTH, la.ONE_COL_HEIGHT + 0.4))
-    xpos = np.arange(len(envs))
-    for i, (e, val, prot) in enumerate(zip(envs, by_env.values, protected)):
-        ax.bar(i, val, color="0.6" if prot else "#5b8c5a",
-               hatch="//" if prot else None, edgecolor="white")
-    # each env's own tolerance as stepped markers
-    ax.scatter(xpos, tols, marker="_", s=400, color="#c0392b", zorder=5,
-               label="size-aware tol (2σ)")
-    ax.set_xticks(xpos)
-    ax.set_xticklabels(
-        [f"{e}\n(whole)" if p else e for e, p in zip(envs, protected)],
-        rotation=45, ha="right", fontsize=8)
-    ax.set_ylabel(f"mean |Δ {metric}|")
-    ax.set_title("Per-environment score fidelity vs its own tolerance", fontsize=9)
-    ax.legend(fontsize=7)
-    _save(fig, out_path)
 
 
 def plot_score_delta_bars_seeded(full, minis: list, out_path: Path,
@@ -201,42 +128,6 @@ def plot_score_change_heatmap(full, mini, out_path: Path, metric: str = "pass_at
     _save(fig, out_path)
 
 
-def plot_difficulty_distribution(stats, selected, out_path: Path,
-                                 scope: str | None = None) -> None:
-    """Difficulty histogram with tercile bands and full-mean vs kept-mean markers."""
-    s = stats if scope is None else stats[stats["scope"] == scope]
-    sel = selected if scope is None else selected[selected["scope"] == scope]
-    diffs = s["difficulty"].values
-
-    order = s["difficulty"].rank(method="first")
-    n = len(s)
-    band = np.floor((order - 1) / n * 3).astype(int).clip(0, 2)
-    edges = [s["difficulty"][band == b].max() for b in range(2)]
-
-    fig, ax = plt.subplots(figsize=(la.ONE_COL_WIDTH + 1.5, la.ONE_COL_HEIGHT + 0.5))
-    bins = np.linspace(0, 1, 21)
-    for b in range(3):
-        ax.hist(s["difficulty"][band == b], bins=bins, color=_BAND_COLORS[b],
-                alpha=0.85, label=_BAND_LABELS[b])
-    for e in edges:
-        ax.axvline(e, color="#d9694f", ls="--", lw=1)
-
-    full_mean = float(diffs.mean())
-    kept_mean = float(sel["difficulty"].mean()) if len(sel) else full_mean
-    ax.axvline(full_mean, color="black", lw=1.5)
-    ax.axvline(kept_mean, color="#d9694f", lw=1.5)
-    ymax = ax.get_ylim()[1]
-    ax.text(full_mean, ymax * 0.95, "full mean", fontsize=7, ha="left")
-    ax.text(kept_mean, ymax * 0.86, "kept mean", fontsize=7, ha="left", color="#d9694f")
-
-    ax.set_xlabel("difficulty $d_i$")
-    ax.set_ylabel("count")
-    ax.set_title(f"Difficulty distribution{'' if scope is None else f' — {scope}'}\n"
-                 f"full {full_mean:.3f} vs kept {kept_mean:.3f}", fontsize=9)
-    ax.legend(loc="upper left", fontsize=7)
-    _save(fig, out_path)
-
-
 def plot_tolerance_distribution(selected, out_path: Path, base_tol: float = 0.05) -> None:
     """Distribution of the per-environment size-aware 2-sigma tolerances actually used."""
     kept = (
@@ -260,35 +151,6 @@ def plot_tolerance_distribution(selected, out_path: Path, base_tol: float = 0.05
     ax.set_title("Per-environment fidelity tolerance used", fontsize=9)
     ax.legend(fontsize=7)
     plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
-    _save(fig, out_path)
-
-
-def plot_strategy_comparison(comparison: dict, out_path: Path) -> None:
-    """Grouped bars comparing selection strategies on fidelity metrics.
-
-    ``comparison`` maps strategy -> {"mean_env_delta", "max_env_delta",
-    "kendall_tau", ...}.
-    """
-    strategies = list(comparison)
-    metrics = [
-        ("mean_env_delta", "mean |env Δ|"),
-        ("max_env_delta", "max |env Δ|"),
-        ("kendall_tau", "Kendall τ"),
-    ]
-    x = np.arange(len(metrics))
-    width = 0.8 / max(1, len(strategies))
-    colors = ["#5b8c5a", "#c0763f", "#8a6fb0", "#4a7fb5"]
-
-    fig, ax = plt.subplots(figsize=(la.TWO_COL_WIDTH, la.ONE_COL_HEIGHT + 0.4))
-    for i, strat in enumerate(strategies):
-        vals = [comparison[strat][k] for k, _ in metrics]
-        ax.bar(x + i * width, vals, width, label=strat, color=colors[i % len(colors)],
-               edgecolor="white")
-    ax.set_xticks(x + width * (len(strategies) - 1) / 2)
-    ax.set_xticklabels([lbl for _, lbl in metrics])
-    ax.set_ylabel("value")
-    ax.set_title("Selection-strategy comparison (lower Δ better; τ→1 better)", fontsize=9)
-    ax.legend(fontsize=7)
     _save(fig, out_path)
 
 
