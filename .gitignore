@@ -8,3 +8,6 @@ results/figures/*.png
 
 # exploratory per-verbosity scratch runs
 results_*/
+
+# temp playwright install used to verify the slide deck
+slides/node_modules/
