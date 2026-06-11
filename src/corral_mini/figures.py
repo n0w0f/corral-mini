@@ -301,7 +301,7 @@ def plot_strategy_scatter(full, minis_by_strategy: dict, out_path: Path,
     ``minis_by_strategy`` maps strategy name -> mini per-trial DataFrame.
     """
     colors = {"uniform random": "#5b8c5a", "stratified random (B)": "#c0763f",
-              "discrimination (A)": "#8a6fb0"}
+              "discrimination (A)": "#8a6fb0", "global uniform": "#c0392b"}
     fig, ax = plt.subplots(figsize=(la.ONE_COL_WIDTH + 1.5, la.ONE_COL_WIDTH + 1.5))
     for strat, mini in minis_by_strategy.items():
         m = _cell_table(full, mini, metric)

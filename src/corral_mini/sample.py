@@ -175,6 +175,26 @@ def _split_env_target_across_scopes(
     return floored
 
 
+def select_global_uniform(
+    stats: pd.DataFrame, frac: float = 0.25, seed: int = 20260611
+) -> pd.DataFrame:
+    """Naive baseline: uniformly sample ``frac`` of ALL items across the whole
+    benchmark, ignoring environment structure, protection, and stratification.
+
+    This is the strawman to beat — it lets tiny environments be cut to near-zero
+    and makes no attempt to balance difficulty. Used only for comparison plots,
+    never as the production selector.
+    """
+    k = round(frac * len(stats))
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(stats.index.values, size=k, replace=False)
+    sel = stats.loc[idx].reset_index(drop=True)
+    kept_envs = sel["scope"].map(_env_of).nunique()
+    logger.info(f"global-uniform: kept {len(sel)}/{len(stats)} across {kept_envs} envs "
+                f"(no protection, no stratification)")
+    return sel
+
+
 def select_items(
     stats: pd.DataFrame,
     frac: float = 0.25,

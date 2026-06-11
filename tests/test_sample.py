@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from corral_mini.sample import select_items, allocate_budget
+from corral_mini.sample import select_items, allocate_budget, select_global_uniform
 
 
 def _stats_multi(spec):
@@ -92,3 +92,20 @@ def test_discrimination_method_runs_and_subsamples():
     s = _realistic()
     sel = select_items(s, frac=0.25, protect_max=30, method="discrimination", seed=3)
     assert 0 < len(sel[sel.scope.str.startswith("spectra")]) < 440
+
+
+def test_global_uniform_ignores_env_structure():
+    s = _realistic()
+    sel = select_global_uniform(s, frac=0.25, seed=1)
+    # samples ~25% of ALL items, no protection — total near budget
+    assert abs(len(sel) / len(s) - 0.25) < 0.02
+    # small envs are NOT necessarily kept whole (unlike select_items)
+    afm_kept = len(sel[sel.scope.str.startswith("afm")])
+    assert afm_kept < 16  # afm has 16 items total; global uniform cuts it
+
+
+def test_global_uniform_is_deterministic():
+    s = _realistic()
+    a = set(zip(*select_global_uniform(s, seed=5)[["scope", "item_id"]].values.T))
+    b = set(zip(*select_global_uniform(s, seed=5)[["scope", "item_id"]].values.T))
+    assert a == b

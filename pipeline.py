@@ -5,7 +5,7 @@ from loguru import logger
 
 from corral_mini.load import load_reports_cached, flatten_reports
 from corral_mini.itemstats import compute_item_stats
-from corral_mini.sample import select_items
+from corral_mini.sample import select_items, select_global_uniform
 from corral_mini.validate import validate_fidelity
 from corral_mini.manifest import build_manifest, write_manifest
 from corral_mini.report import render_fidelity_report
@@ -31,11 +31,20 @@ def _mini_from_selection(long, selected):
 
 
 def _compare_strategies(long, stats, frac, protect_max, min_env_keep, tolerance, seed):
-    """Run each selection strategy; return (summary, mini_by_strategy) for plotting."""
+    """Run each selection strategy; return (summary, mini_by_strategy) for plotting.
+
+    Includes a naive ``global uniform`` baseline (samples frac of ALL items, no
+    env structure) to show what the protection/budget machinery buys.
+    """
     summary, minis = {}, {}
-    for method, label in _STRATEGY_NAMES.items():
-        sel = select_items(stats, frac=frac, protect_max=protect_max,
-                           min_env_keep=min_env_keep, method=method, seed=seed)
+    selections = {
+        label: select_items(stats, frac=frac, protect_max=protect_max,
+                            min_env_keep=min_env_keep, method=method, seed=seed)
+        for method, label in _STRATEGY_NAMES.items()
+    }
+    selections["global uniform"] = select_global_uniform(stats, frac=frac, seed=seed)
+
+    for label, sel in selections.items():
         mini = _mini_from_selection(long, sel)
         minis[label] = mini
         pak = validate_fidelity(long, mini, tolerance=tolerance)["pass_at_k"]

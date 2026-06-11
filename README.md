@@ -75,8 +75,8 @@ traceability.
 | `score_change_heatmap_pct.png` | relative % change (use the absolute version — % explodes on tiny base scores) |
 | `difficulty_distribution.png` | difficulty terciles + full-mean vs kept-mean (largest subsampled scope) |
 | `tolerance_distribution.png` | the size-aware 2σ tolerance used per environment |
-| `strategy_comparison.png` | uniform vs stratified-random (B) vs discrimination (A) on fidelity metrics |
-| `strategy_scatter.png` | per-cell fidelity, one color per strategy — shows uniform ≈ stratified, A more scattered |
+| `strategy_comparison.png` | global-uniform vs within-scope uniform vs stratified-random (B) vs discrimination (A) on fidelity metrics |
+| `strategy_scatter.png` | per-cell fidelity, one color per strategy — global-uniform (τ=0.70) is worst, stratified-B (τ=0.91) best |
 
 Figures use the [lama-aesthetics](https://github.com/lamalab-org/lama-aesthetics)
 publication style.
