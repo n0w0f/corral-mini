@@ -68,7 +68,7 @@ traceability.
 
 | file | shows |
 |---|---|
-| `cell_scatter_pass_at_k.png` | mini vs full per-cell Pass@5, colored by score level, sized by kept-n |
+| `cell_scatter_pass_at_k.png` | mini vs full Pass@5 per scope×system pair, colored by score level, sized by kept-n |
 | `score_delta_bars_pass_at_k.png` | per-env mean \|Δ\| vs each env's own size-aware tolerance (protected envs hatched) |
 | `score_delta_bars_seeded.png` | seed-averaged per-env \|Δ\| (mean ± std over 10 seeds) vs tolerance |
 | `score_change_heatmap_abs.png` | Δ mean Pass@5 (points) per scope × system; `·` marks n<5 cells |
@@ -76,7 +76,7 @@ traceability.
 | `difficulty_distribution.png` | difficulty terciles + full-mean vs kept-mean (largest subsampled scope) |
 | `tolerance_distribution.png` | the size-aware 2σ tolerance used per environment |
 | `strategy_comparison.png` | global-uniform vs within-scope uniform vs stratified-random (B) vs discrimination (A) on fidelity metrics |
-| `strategy_scatter.png` | per-cell fidelity, one color per strategy — global-uniform (τ=0.70) is worst, stratified-B (τ=0.91) best |
+| `strategy_scatter.png` | fidelity per scope×system pair, one facet per strategy — global-uniform (τ=0.70) is worst, stratified-B (τ=0.91) best |
 
 Figures use the [lama-aesthetics](https://github.com/lamalab-org/lama-aesthetics)
 publication style.
@@ -91,7 +91,7 @@ The design spec (including the real-data revisions) is under
 In brief: each task is run 5× (Pass@5 is the headline metric). Selection uses
 difficulty-stratified **random** sampling (unbiased for per-system scores) rather
 than discrimination-aware sampling (which preserves ranking but inflates score
-spread). The fidelity gate is statistically honest: a flat per-cell ±0.05
+spread). The fidelity gate is statistically honest: a flat ±0.05 per-pair
 tolerance is unachievable for a binary metric at this sample size, so the gate
 checks ranking plus **per-environment** scores within a **size-aware 2σ** band.
 

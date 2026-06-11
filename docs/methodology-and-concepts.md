@@ -3,7 +3,7 @@
 **Status:** methodology document (post-validation). Describes the **final design
 after real-data validation** and reports the observed fidelity numbers. An
 earlier revision of this document described the pre-validation design (Approach A
-selection, a flat 25%-per-scope budget, and a per-cell ±0.05 gate); running the
+selection, a flat 25%-per-scope budget, and a flat ±0.05 per-pair gate); running the
 pipeline on the real dataset forced three substantive changes, recorded in §6.
 
 **Audience:** researchers and reviewers who need to understand, evaluate, and
@@ -62,9 +62,11 @@ deliberately avoids fitting to the current six — it is difficulty-stratified
   boolean `success` and a continuous `score ∈ [0,1]`.
 - **System** — a `model | agent` pair (e.g. `claude-4.5 | react`). The 6 systems
   are the units that get ranked on the leaderboard.
-- **Cell** — a `(scope, system)` pair. A cell's metric is the mean over that
-  scope's items of the item-level metric. Cells are now reported as a
-  **diagnostic only**, not gated (see §3).
+- **Scope×system pair** — one scope evaluated on one system (e.g.
+  `spectra-L1 × claude-4.5|react`); one entry in the score table / one heatmap
+  square (previously called a "cell"). Its metric is the mean over that scope's
+  items of the item-level metric. These are reported as a **diagnostic only**,
+  not gated (see §3).
 - **Protected environment** — an environment whose total item count is
   ≤ `protect_max` (default 30). Protected environments are **kept whole**; no
   items are dropped from them.
@@ -126,15 +128,15 @@ level).
 - keep every **per-environment mean within the size-aware tolerance**
   `tol_env = max(0.05, 2·sqrt(0.25 / n_kept_env))`.
 
-**Why the per-cell ±0.05 gate was abandoned.** The original design gated each
-scope×system cell to ±0.05 on Pass@5. This is **statistically impossible at
-25%**. Pass@5 is binary per item (0 or 1), so a cell mean over `n` kept items is
+**Why the flat ±0.05 per-pair gate was abandoned.** The original design gated each
+scope×system pair to ±0.05 on Pass@5. This is **statistically impossible at
+25%**. Pass@5 is binary per item (0 or 1), so a per-pair mean over `n` kept items is
 a binomial proportion whose standard error at `p = 0.5` is `sqrt(0.25/n)`. With
 n ≈ 14 kept items — typical for a subsampled scope — that SE is ≈ 0.13, almost
-three times the ±0.05 tolerance. The cell mean would breach ±0.05 from sampling
+three times the ±0.05 tolerance. The per-pair mean would breach ±0.05 from sampling
 noise alone, *regardless of which items were chosen or which method was used*.
 No selection algorithm can defeat the central limit theorem. Per scope×system
-cell deltas are therefore still computed, but **reported as diagnostics only,
+per-pair deltas are therefore still computed, but **reported as diagnostics only,
 never gated.**
 
 **Why the gate moved to the environment level with a size-aware tolerance.**
@@ -145,7 +147,7 @@ that very large kept samples are not held to an unrealistically tight band.
 
 **Why 2-sigma, not 1-sigma.** A ±1·SE band around the true value is exceeded by
 sampling noise roughly **32%** of the time (it is a 68% coverage interval), so
-requiring *zero* env cells to exceed a 1·SE band would be asking for something
+requiring *zero* env×system pairs to exceed a 1·SE band would be asking for something
 that pure noise cannot reliably deliver — a faithful subset would fail the gate
 about a third of the time by chance. A ±2·SE band is the conventional ~95%
 interval; exceedances are then genuinely informative rather than expected noise.
@@ -279,14 +281,14 @@ environment, with its allocated per-scope keep-count `k`:
 **Stage 6 — Validate.** Recompute Pass@5, average score, and Pass^5 per system on
 the mini set (item-weighted within env); compute Kendall tau, Spearman rho, the
 inversion count with `tie_eps` (overall and per-env), and the per-env score
-deltas against the size-aware tolerance. Compute the per scope×system cell delta
+deltas against the size-aware tolerance. Compute the per scope×system pair delta
 table as a **diagnostic**. Repeat across multiple seeds to report the stability
 of deltas, tau, and the gate verdict.
 
 **Stage 7 — Manifest and figures.** Emit `corral_mini_tasks.json` (selected
 item_ids per scope, with per-item stats for traceability), a markdown fidelity
 report (verdict, deltas, tau, full→mini counts), and paper-ready figures:
-(a) mini-vs-full per-cell scatter hugging y=x with a tau annotation, (b) per-env
+(a) mini-vs-full per-pair scatter hugging y=x with a tau annotation, (b) per-env
 score-delta bars with the tolerance band, and (c) the shared heatmap regenerated
 on the mini set side-by-side with the full set.
 
@@ -303,7 +305,7 @@ seed `20260611`, Approach B, `frac=0.25`, `protect_max=30`). Observed outcome:
   Every kept environment therefore has ≥ 30 items.
 - **Pass@5 fidelity.** Kendall tau = **1.000**, Spearman = **1.000**,
   **0 ranking inversions**, max |env delta| = **0.096**, mean |env delta| =
-  **0.015**, env cells over tolerance = **0 / 48**.
+  **0.015**, env×system pairs over tolerance = **0 / 48**.
 - **Average-score fidelity.** tau = **1.000**, **0 inversions**,
   mean |env delta| = **0.012**.
 - **Seed robustness.** The full gate **passes on 8 of 10 tested seeds** (the
@@ -352,7 +354,7 @@ design; the remainder are decisions carried forward.
 | Decision | Rationale |
 |---|---|
 | **Default selection: Approach B (difficulty-stratified random), not Approach A** | On the real data, Approach A's preference for high-discrimination items systematically **inflated score spread** — strong systems pushed up by as much as +0.12 and weak systems down by −0.19 in overall Pass@5 — even though it preserved ranking (tau = 1.0). Random selection within difficulty bands is **unbiased for per-system scores** and gave roughly half the per-env score error. Approach A is retained as an optional, more model-dependent, ranking-only mode. |
-| **Environment-level, size-aware 2-sigma gate, not per-cell ±0.05** | A flat per-cell ±0.05 gate is **statistically impossible at 25%**: binary Pass@5 over n ≈ 14 kept items has binomial SE ≈ 0.13, so the cell mean breaches ±0.05 on noise alone regardless of method. The gate moved to the env level, where pooling shrinks the SE, with `tol_env = max(0.05, 2·sqrt(0.25/n_kept_env))`. 2-sigma (not 1-sigma) because a 1·SE band is exceeded ~32% of the time by chance. Per-cell deltas remain a diagnostic. |
+| **Environment-level, size-aware 2-sigma gate, not flat per-pair ±0.05** | A flat per-pair ±0.05 gate is **statistically impossible at 25%**: binary Pass@5 over n ≈ 14 kept items has binomial SE ≈ 0.13, so the per-pair mean breaches ±0.05 on noise alone regardless of method. The gate moved to the env level, where pooling shrinks the SE, with `tol_env = max(0.05, 2·sqrt(0.25/n_kept_env))`. 2-sigma (not 1-sigma) because a 1·SE band is exceeded ~32% of the time by chance. Per-pair deltas remain a diagnostic. |
 | **Tiered env budget (benchmark-level 25%), not flat 25% per scope** | Cutting tiny environments turns their scores into pure noise; cutting large ones is nearly free. Fixing the budget at the benchmark level, protecting environments ≤ `protect_max` (30) whole, and absorbing the cut in the large environments concentrates the loss where it is statistically harmless and protects the fragile small environments — landing at exactly 25% overall. |
 | **Floor-first allocation across large envs, not a uniform fraction** | A uniform `frac_large` (≈ 0.138) cut retro from 124 to 17 items — *below* the `protect_max` threshold we deemed too small to subsample, which is self-contradictory. The floor-first rule grants every kept env `min_env_keep` (= `protect_max` = 30) items first, then spreads leftover by size, so **no kept env is smaller than a protected one**. On real data retro→33/wetlab→35/spectra→40, and seed robustness rose from 7/10 to 8/10 because retro's larger sample is less noisy. A proportional fallback handles budgets too small to fund all floors. |
 | **~25% target** | Roughly 4× cost reduction while leaving enough items at the *environment* level to keep env-mean sampling noise inside the size-aware tolerance. |
@@ -415,7 +417,6 @@ design; the remainder are decisions carried forward.
 - **Task / item (`item_id`)** — a single question.
 - **Trial** — one of 5 executions of a task by a system (`success`, `score`).
 - **System** — a `model | agent` pair; one of the 6 ranked units.
-- **Cell** — a `(scope, system)` pair; reported as a diagnostic, not gated.
 - **Protected environment** — total items ≤ `protect_max` (default 30); kept
   whole.
 - **Budget allocation** — benchmark-level 25%: protect small envs whole, then

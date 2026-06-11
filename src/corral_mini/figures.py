@@ -46,12 +46,12 @@ def _cell_table(full, mini, metric: str):
 
 
 def plot_cell_scatter(full, mini, out_path: Path, metric: str = "pass_at_k") -> None:
-    """Scatter of mini vs full cell metric, **colored by full Pass@5 level** and
-    **sized by kept-sample size**.
+    """Scatter of mini vs full score per scope×system pair, **colored by full
+    Pass@5 level** and **sized by kept-sample size**.
 
-    Coloring by the metric value shows whether high-scoring (saturated) cells
-    drift differently from low-scoring ones; sizing by n makes small-sample
-    scatter visually obvious. Reports both the overall and per-cell tau.
+    One point = one scope evaluated on one model-agent system. Coloring by the
+    score level shows whether high-scoring (saturated) pairs drift differently
+    from low-scoring ones; sizing by n makes small-sample scatter visually obvious.
     """
     m = _cell_table(full, mini, metric)
     # kept items per scope, to size the dots
@@ -59,7 +59,7 @@ def plot_cell_scatter(full, mini, out_path: Path, metric: str = "pass_at_k") -> 
     m["n_kept"] = m["scope"].map(kept).fillna(1)
 
     x, y = m["full"].values, m["mini"].values
-    tau_cell = kendalltau(x, y).statistic if len(x) > 1 else 1.0
+    tau_pair = kendalltau(x, y).statistic if len(x) > 1 else 1.0
 
     fig, ax = plt.subplots(figsize=(la.ONE_COL_WIDTH + 1.2, la.ONE_COL_WIDTH + 1.2))
     sizes = 12 + (m["n_kept"].values / m["n_kept"].max()) * 90
@@ -70,7 +70,8 @@ def plot_cell_scatter(full, mini, out_path: Path, metric: str = "pass_at_k") -> 
     ax.set_ylabel(f"Mini {metric}")
     ax.set_xlim(-0.02, 1.02)
     ax.set_ylim(-0.02, 1.02)
-    ax.set_title(f"Per-cell fidelity\ncell tau={tau_cell:.3f}  (dot size = kept n)", fontsize=9)
+    ax.set_title(f"Fidelity per scope×system pair\ntau={tau_pair:.3f}  "
+                 f"(1 point = 1 scope×system; dot size = kept n)", fontsize=9)
     cbar = fig.colorbar(sc, ax=ax, shrink=0.85)
     cbar.set_label(f"full {metric} level", fontsize=8)
     _save(fig, out_path)
@@ -171,7 +172,7 @@ def plot_score_change_heatmap(full, mini, out_path: Path, metric: str = "pass_at
     else:
         m["delta"] = (m["mini"] - m["full"]) * 100  # percentage points
         label, vmax = "Δ mean Pass@5 (points)", 25.0
-        note = f"protected envs = 0 (kept whole); cells with a · have n<{_SMALL_N} (small-sample noise)"
+        note = f"protected envs = 0 (kept whole); scopes with a · have n<{_SMALL_N} kept (small-sample noise)"
 
     pivot = m.pivot(index="scope", columns="system", values="delta").sort_index()
     nk = m.pivot(index="scope", columns="system", values="n_kept").reindex_like(pivot)
@@ -293,7 +294,7 @@ def plot_strategy_comparison(comparison: dict, out_path: Path) -> None:
 
 def plot_strategy_scatter(full, minis_by_strategy: dict, out_path: Path,
                           metric: str = "pass_at_k") -> None:
-    """Per-cell full-vs-mini scatter, **one facet per selection strategy** in a row.
+    """Per scope×system full-vs-mini scatter, **one facet per selection strategy** in a row.
 
     Faceting (vs overlaying) lets each strategy's scatter be read against the same
     y=x line without the clouds occluding one another. Tighter cloud = more faithful.
@@ -319,5 +320,5 @@ def plot_strategy_scatter(full, minis_by_strategy: dict, out_path: Path,
         ax.set_title(f"{strat}\ntau={tau:.2f}", fontsize=8)
         ax.set_xlabel(f"Full {metric}", fontsize=8)
     axes[0].set_ylabel(f"Mini {metric}", fontsize=8)
-    fig.suptitle("Per-cell fidelity by selection strategy", fontsize=10, y=1.02)
+    fig.suptitle("Fidelity per scope×system pair, by selection strategy", fontsize=10, y=1.02)
     _save(fig, out_path)

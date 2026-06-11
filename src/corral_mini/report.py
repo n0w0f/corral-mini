@@ -10,11 +10,11 @@ def _metric_block(name: str, m: dict) -> str:
         f"- Ranking inversions: {m['inversions_overall']}\n"
         f"- Max |env delta|: {m['max_abs_env_delta']:.4f}\n"
         f"- Mean |env delta|: {m['mean_abs_env_delta']:.4f}\n"
-        f"- Env cells over size-aware tolerance: "
+        f"- Env×system pairs over size-aware tolerance: "
         f"{m['env_cells_over_tolerance']}/{m['n_env_cells']}\n"
-        f"- (diagnostic) scope×system cells over base tol: "
+        f"- (diagnostic) scope×system pairs over base tol: "
         f"{diag.get('cells_over_base_tol', 0)}/{diag.get('n_cells', 0)}, "
-        f"max |cell delta| {diag.get('max_abs_cell_delta', 0.0):.4f}\n"
+        f"max |Δ per pair| {diag.get('max_abs_cell_delta', 0.0):.4f}\n"
     )
 
 
