@@ -57,12 +57,24 @@ Useful flags:
 results/
 ├── manifest/corral_mini_tasks.json   # selected task IDs per scope + per-item stats
 ├── report/fidelity_report.md         # verdict, ranking, score deltas
-└── figures/                          # cell scatter + per-env delta bars
+└── figures/                          # see below
 ```
 
 The manifest is the core artifact: `scopes[<env-Lk>].item_ids` lists the selected
 task IDs for each environment/scope, with per-item difficulty/discrimination for
 traceability.
+
+**Figures** (`results/figures/`):
+
+| file | shows |
+|---|---|
+| `cell_scatter_pass_at_k.png` | mini vs full per-cell Pass@5, should hug y=x |
+| `score_delta_bars_pass_at_k.png` | per-environment mean \|Δ\| with tolerance band |
+| `score_change_heatmap_abs.png` | Δ mean Pass@5 (points) per scope × system |
+| `score_change_heatmap_pct.png` | relative % change (use the absolute version — % explodes on tiny base scores) |
+| `difficulty_distribution.png` | difficulty terciles + full-mean vs kept-mean (largest subsampled scope) |
+| `tolerance_distribution.png` | the size-aware 2σ tolerance used per environment |
+| `strategy_comparison.png` | uniform vs stratified-random (B) vs discrimination (A) on fidelity |
 
 ## Methodology
 

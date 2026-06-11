@@ -46,10 +46,18 @@ def _band_quotas(n: int, k: int, band_sizes: dict[int, int]) -> dict[int, int]:
 def _select_one_scope(
     stats: pd.DataFrame, k: int, rng: np.random.Generator, method: str
 ) -> pd.DataFrame:
-    """Pick k items from one scope: stratify by difficulty terciles, then within
-    each band either pick at random (Approach B) or by discrimination (Approach A)."""
+    """Pick k items from one scope.
+
+    method:
+      - "random": difficulty-stratified random (Approach B, default)
+      - "discrimination": difficulty-stratified, discrimination-ranked (Approach A)
+      - "uniform": naive uniform random, NO difficulty stratification (baseline)
+    """
     if k >= len(stats):
         return stats
+    if method == "uniform":
+        idx = rng.choice(stats.index.values, size=k, replace=False)
+        return stats.loc[idx].reset_index(drop=True)
     df = stats.copy()
     order = df["difficulty"].rank(method="first")
     df["band"] = np.floor((order - 1) / len(df) * _N_BANDS).astype(int).clip(0, _N_BANDS - 1)

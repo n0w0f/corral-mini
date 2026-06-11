@@ -9,7 +9,40 @@ from corral_mini.sample import select_items
 from corral_mini.validate import validate_fidelity
 from corral_mini.manifest import build_manifest, write_manifest
 from corral_mini.report import render_fidelity_report
-from corral_mini.figures import plot_cell_scatter, plot_score_delta_bars
+from corral_mini.figures import (
+    plot_cell_scatter,
+    plot_score_delta_bars,
+    plot_score_change_heatmap,
+    plot_difficulty_distribution,
+    plot_tolerance_distribution,
+    plot_strategy_comparison,
+)
+
+
+def _mini_from_selection(long, selected):
+    """Subset the long per-trial table to the selected (scope, item_id) pairs."""
+    pairs = set(zip(selected["scope"], selected["item_id"]))
+    return long[long.apply(lambda r: (r["scope"], r["item_id"]) in pairs, axis=1)]
+
+
+def _compare_strategies(long, stats, frac, protect_max, min_env_keep, tolerance, seed):
+    """Run each selection strategy and summarize its fidelity for plotting."""
+    out = {}
+    names = {"uniform": "uniform random", "random": "stratified random (B)",
+             "discrimination": "discrimination (A)"}
+    for method, label in names.items():
+        sel = select_items(stats, frac=frac, protect_max=protect_max,
+                           min_env_keep=min_env_keep, method=method, seed=seed)
+        mini = _mini_from_selection(long, sel)
+        rep = validate_fidelity(long, mini, tolerance=tolerance)
+        pak = rep["pass_at_k"]
+        out[label] = {
+            "mean_env_delta": pak["mean_abs_env_delta"],
+            "max_env_delta": pak["max_abs_env_delta"],
+            "inversions": pak["inversions_overall"],
+            "kendall_tau": pak["kendall_tau_overall"],
+        }
+    return out
 
 
 def run_pipeline(
@@ -40,10 +73,7 @@ def run_pipeline(
                             min_env_keep=min_env_keep, method=method, seed=seed)
 
     # filter on (scope, item_id) pairs: item_ids can repeat across scopes
-    selected_pairs = set(zip(selected["scope"], selected["item_id"]))
-    mini = long[
-        long.apply(lambda r: (r["scope"], r["item_id"]) in selected_pairs, axis=1)
-    ]
+    mini = _mini_from_selection(long, selected)
 
     report = validate_fidelity(long, mini, tolerance=tolerance)
 
@@ -60,6 +90,24 @@ def run_pipeline(
     plot_cell_scatter(long, mini, fig_dir / "cell_scatter_pass_at_k.png", "pass_at_k")
     plot_score_delta_bars(long, mini, fig_dir / "score_delta_bars_pass_at_k.png",
                           "pass_at_k", tolerance)
+    plot_score_change_heatmap(long, mini, fig_dir / "score_change_heatmap_abs.png",
+                              "pass_at_k", relative=False)
+    plot_score_change_heatmap(long, mini, fig_dir / "score_change_heatmap_pct.png",
+                              "pass_at_k", relative=True)
+    # difficulty plot on the largest *subsampled* scope (where the sampler does
+    # real work) — protected scopes are kept whole so show no selection effect.
+    selected_scopes = set(selected["scope"])
+    subsampled = [s for s in selected_scopes
+                  if len(selected[selected.scope == s]) < len(stats[stats.scope == s])]
+    demo_scope = max(subsampled, key=lambda s: (stats.scope == s).sum()) if subsampled else None
+    plot_difficulty_distribution(stats, selected,
+                                 fig_dir / "difficulty_distribution.png",
+                                 scope=demo_scope)
+    plot_tolerance_distribution(selected, fig_dir / "tolerance_distribution.png",
+                                base_tol=tolerance)
+    comparison = _compare_strategies(long, stats, frac, protect_max,
+                                     min_env_keep, tolerance, seed)
+    plot_strategy_comparison(comparison, fig_dir / "strategy_comparison.png")
 
     verdict = "PASS" if report["passed"] else "FAIL"
     logger.info(f"Fidelity gate: {verdict}  "
