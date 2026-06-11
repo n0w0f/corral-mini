@@ -293,27 +293,31 @@ def plot_strategy_comparison(comparison: dict, out_path: Path) -> None:
 
 def plot_strategy_scatter(full, minis_by_strategy: dict, out_path: Path,
                           metric: str = "pass_at_k") -> None:
-    """Per-cell full-vs-mini scatter, **one color per selection strategy**, overlaid.
+    """Per-cell full-vs-mini scatter, **one facet per selection strategy** in a row.
 
-    Directly answers "why does uniform do as well as stratified?" — if the
-    strategies' clouds overlap on the y=x line, they are empirically equivalent
-    at this budget; divergence shows where they differ.
+    Faceting (vs overlaying) lets each strategy's scatter be read against the same
+    y=x line without the clouds occluding one another. Tighter cloud = more faithful.
     ``minis_by_strategy`` maps strategy name -> mini per-trial DataFrame.
     """
     colors = {"uniform random": "#5b8c5a", "stratified random (B)": "#c0763f",
               "discrimination (A)": "#8a6fb0", "global uniform": "#c0392b"}
-    fig, ax = plt.subplots(figsize=(la.ONE_COL_WIDTH + 1.5, la.ONE_COL_WIDTH + 1.5))
-    for strat, mini in minis_by_strategy.items():
-        m = _cell_table(full, mini, metric)
+    strategies = list(minis_by_strategy)
+    n = len(strategies)
+    fig, axes = plt.subplots(1, n, figsize=(2.4 * n, 2.7), sharex=True, sharey=True)
+    if n == 1:
+        axes = [axes]
+    for ax, strat in zip(axes, strategies):
+        m = _cell_table(full, minis_by_strategy[strat], metric)
         tau = kendalltau(m["full"], m["mini"]).statistic if len(m) > 1 else 1.0
-        ax.scatter(m["full"], m["mini"], s=20, alpha=0.6,
+        ax.scatter(m["full"], m["mini"], s=16, alpha=0.6,
                    color=colors.get(strat, "0.5"),
-                   label=f"{strat} (τ={tau:.2f})", edgecolor="white", linewidth=0.3)
-    la.add_identity(ax, color="0.4", ls="--", lw=1)
-    ax.set_xlabel(f"Full {metric}")
-    ax.set_ylabel(f"Mini {metric}")
-    ax.set_xlim(-0.02, 1.02)
-    ax.set_ylim(-0.02, 1.02)
-    ax.set_title("Per-cell fidelity by selection strategy", fontsize=9)
-    ax.legend(fontsize=7, loc="upper left")
+                   edgecolor="white", linewidth=0.3)
+        la.add_identity(ax, color="0.4", ls="--", lw=1)
+        ax.set_xlim(-0.02, 1.02)
+        ax.set_ylim(-0.02, 1.02)
+        ax.set_aspect("equal")
+        ax.set_title(f"{strat}\ntau={tau:.2f}", fontsize=8)
+        ax.set_xlabel(f"Full {metric}", fontsize=8)
+    axes[0].set_ylabel(f"Mini {metric}", fontsize=8)
+    fig.suptitle("Per-cell fidelity by selection strategy", fontsize=10, y=1.02)
     _save(fig, out_path)
