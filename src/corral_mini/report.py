@@ -2,14 +2,19 @@
 
 
 def _metric_block(name: str, m: dict) -> str:
+    diag = m.get("per_cell_diagnostic", {})
     return (
         f"### {name}\n\n"
         f"- Kendall tau (overall): {m['kendall_tau_overall']:.4f}\n"
         f"- Spearman (overall): {m['spearman_overall']:.4f}\n"
         f"- Ranking inversions: {m['inversions_overall']}\n"
-        f"- Max |cell delta|: {m['max_abs_cell_delta']:.4f}\n"
-        f"- Mean |cell delta|: {m['mean_abs_cell_delta']:.4f}\n"
-        f"- Cells over tolerance: {m['cells_over_tolerance']}\n"
+        f"- Max |env delta|: {m['max_abs_env_delta']:.4f}\n"
+        f"- Mean |env delta|: {m['mean_abs_env_delta']:.4f}\n"
+        f"- Env cells over size-aware tolerance: "
+        f"{m['env_cells_over_tolerance']}/{m['n_env_cells']}\n"
+        f"- (diagnostic) scope×system cells over base tol: "
+        f"{diag.get('cells_over_base_tol', 0)}/{diag.get('n_cells', 0)}, "
+        f"max |cell delta| {diag.get('max_abs_cell_delta', 0.0):.4f}\n"
     )
 
 

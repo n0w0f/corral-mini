@@ -1,14 +1,22 @@
 from pathlib import Path
 from corral_mini.report import render_fidelity_report
 
+def _metric(env_over=0):
+    return {
+        "kendall_tau_overall": 1.0, "spearman_overall": 1.0,
+        "inversions_overall": 0,
+        "max_abs_env_delta": 0.03, "mean_abs_env_delta": 0.01,
+        "env_cells_over_tolerance": env_over, "n_env_cells": 16,
+        "per_cell_diagnostic": {"max_abs_cell_delta": 0.25,
+                                "mean_abs_cell_delta": 0.1,
+                                "cells_over_base_tol": 30, "n_cells": 48},
+    }
+
+
 REPORT = {
-    "tolerance": 0.05, "passed": True,
-    "pass_at_k": {"kendall_tau_overall": 1.0, "spearman_overall": 1.0,
-                  "inversions_overall": 0, "max_abs_cell_delta": 0.03,
-                  "mean_abs_cell_delta": 0.01, "cells_over_tolerance": 0},
-    "avg_score": {"kendall_tau_overall": 1.0, "spearman_overall": 1.0,
-                  "inversions_overall": 0, "max_abs_cell_delta": 0.04,
-                  "mean_abs_cell_delta": 0.02, "cells_over_tolerance": 0},
+    "tolerance": 0.05, "tie_eps": 0.01, "passed": True,
+    "pass_at_k": _metric(),
+    "avg_score": _metric(),
 }
 MANIFEST = {"summary": {"total_kept": 30, "total_full": 120, "keep_fraction": 0.25, "n_scopes": 8}}
 

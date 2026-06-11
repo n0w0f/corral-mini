@@ -15,24 +15,33 @@ from corral_mini.figures import plot_cell_scatter, plot_score_delta_bars
 def run_pipeline(
     cache_path: str = "data/reports.jsonl",
     output_dir: str = "results",
-    verbosity: str | None = None,
+    verbosity: str | None = "workflow",
     frac: float = 0.25,
     min_floor: int = 1,
-    small_scope_max: int = 4,
+    protect_max: int = 30,
+    method: str = "random",
     tolerance: float = 0.05,
     seed: int = 20260611,
 ) -> dict:
-    """Run load → stats → select → validate → manifest → report → figures."""
+    """Run load → stats → select → validate → manifest → report → figures.
+
+    verbosity defaults to the canonical "workflow" condition; pass None to pool
+    all verbosities (not recommended — mixes experimental conditions).
+    method is "random" (Approach B, default) or "discrimination" (Approach A).
+    """
     output_dir = Path(output_dir)
     reports = load_reports_cached(Path(cache_path))
     long = flatten_reports(reports, verbosity=verbosity)
 
     stats = compute_item_stats(long)
     selected = select_items(stats, frac=frac, min_floor=min_floor,
-                            small_scope_max=small_scope_max, seed=seed)
+                            protect_max=protect_max, method=method, seed=seed)
 
-    selected_ids = set(selected["item_id"])
-    mini = long[long["item_id"].isin(selected_ids)]
+    # filter on (scope, item_id) pairs: item_ids can repeat across scopes
+    selected_pairs = set(zip(selected["scope"], selected["item_id"]))
+    mini = long[
+        long.apply(lambda r: (r["scope"], r["item_id"]) in selected_pairs, axis=1)
+    ]
 
     report = validate_fidelity(long, mini, tolerance=tolerance)
 
