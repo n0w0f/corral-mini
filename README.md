@@ -21,9 +21,9 @@ on the full benchmark, the pipeline:
    tolerance.
 5. **Emits** a task manifest, a fidelity report, and paper-ready figures.
 
-On the real data (workflow verbosity, default seed) corral-mini keeps **224/901
-tasks (24.9%)** with **Kendall τ = 1.0, zero ranking inversions**, and a mean
-per-environment Pass@5 delta of **0.014**.
+On the real data (workflow verbosity, default seed) corral-mini keeps **225/901
+tasks (25.0%)** with **Kendall τ = 1.0, zero ranking inversions**, and a mean
+per-environment Pass@5 delta of **0.015** (passes the full gate on 8/10 seeds).
 
 ## Install
 
@@ -46,6 +46,7 @@ Useful flags:
 | `--verbosity` | `workflow` | tool-verbosity condition (`brief`/`workflow`/`comprehensive`) |
 | `--frac` | `0.25` | benchmark-level keep fraction |
 | `--protect_max` | `30` | environments with ≤ this many items are kept whole |
+| `--min_env_keep` | `protect_max` | per-env floor: every kept large env reaches this size before leftover budget is shared by size |
 | `--method` | `random` | `random` (Approach B, default) or `discrimination` (Approach A) |
 | `--tolerance` | `0.05` | base per-env score tolerance floor (2σ band applied on top) |
 | `--seed` | `20260611` | RNG seed (selection is fully reproducible) |

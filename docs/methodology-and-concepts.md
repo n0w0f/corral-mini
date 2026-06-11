@@ -224,16 +224,29 @@ selector; `r_i` and `v_i` are consumed only by the optional Approach A.
    ≤ `protect_max` (default 30) is **kept whole**. Its items still count against
    `B`. Rationale: a tiny environment is already at its statistical noise floor;
    cutting it turns its score into pure noise, and there is nothing safe to drop.
-3. **Absorb the cut in the large environments.** The remaining budget
-   `B − protected` is spread over the large environments. Each large
-   environment's scopes are subsampled at a single uniform fraction
-   `frac_large = (B − protected) / large_total`, so the benchmark-level total
-   lands at exactly 25%. On the real data this fraction is ≈ **0.138** — i.e. the
-   large environments lose ~86% of their items, which the size-aware tolerance
-   shows they can absorb while still measuring accurately.
+3. **Absorb the cut in the large environments — floor-first.** A naive uniform
+   fraction would cut a large environment *below* the protection level (the old
+   rule cut retro 124→17, smaller than a protected env — incoherent). Instead:
+   - Each large environment is first granted a **floor** of
+     `min(size, min_env_keep)` items, where `min_env_keep` defaults to
+     `protect_max` (30). This guarantees **no kept environment is smaller than a
+     protected one**.
+   - The **leftover** budget `R − Σ floors` is then distributed proportionally
+     to environment size (capped at each env's size).
+   - **Fallback:** if the floors alone exceed the available budget (aggressive
+     `frac`), the budget is split proportionally instead — an equalized, lowered
+     floor — so no environment starves.
+   On the real data: retro→33, wetlab→35, spectra→40, landing at exactly 25%.
+   Because the floor dominates here, the three large envs end up close in size;
+   the proportional term only breaks the remaining ties.
+
+4. **Split each env target across its scopes** proportionally to scope size
+   (largest-remainder rounding), so the floor is an *environment*-level guarantee
+   rather than per-scope — an env's small scopes may still be cut hard as long as
+   the environment total clears the floor.
 
 **Stage 5 — Selection within each subsampled scope.** For each scope in a large
-environment, with keep-count `k = max(min_floor, round(frac_large × n))`:
+environment, with its allocated per-scope keep-count `k`:
 
 - *Default — Approach B (difficulty-stratified random).*
   1. Sort items by `d_i` and split into **terciles** using rank-based banding
@@ -282,22 +295,24 @@ on the mini set side-by-side with the full set.
 The pipeline **has been run** on the real dataset (`workflow` verbosity, default
 seed `20260611`, Approach B, `frac=0.25`, `protect_max=30`). Observed outcome:
 
-- **Coverage.** Kept **224 / 901** scope×item pairs (**24.9%**).
-- **Budget allocation.** Protected environments kept whole: `afm` (29 items),
-  `catalyst` (24), `md` (19), `ml` (15), `resistor` (30) — 117 items across 5
-  environments. Large environments subsampled at `frac_large ≈ 0.138`: `retro`
-  (124 items), `wetlab` (220 → ~30 kept), `spectra` (440 → ~55 kept).
+- **Coverage.** Kept **225 / 901** scope×item pairs (**25.0%**).
+- **Budget allocation (floor-first).** Protected environments kept whole: `afm`
+  (29 items), `catalyst` (24), `md` (19), `ml` (15), `resistor` (30) — 117 items
+  across 5 environments. Large environments hit the floor first, then share the
+  leftover by size: `retro` → **33**, `wetlab` → **35**, `spectra` → **40**.
+  Every kept environment therefore has ≥ 30 items.
 - **Pass@5 fidelity.** Kendall tau = **1.000**, Spearman = **1.000**,
-  **0 ranking inversions**, max |env delta| = **0.105**, mean |env delta| =
-  **0.014**, env cells over tolerance = **0 / 48**.
+  **0 ranking inversions**, max |env delta| = **0.096**, mean |env delta| =
+  **0.015**, env cells over tolerance = **0 / 48**.
 - **Average-score fidelity.** tau = **1.000**, **0 inversions**,
-  mean |env delta| = **0.013**.
-- **Seed robustness.** The full gate **passes on 7 of 10 tested seeds**. The 3
-  failures are marginal: in each, either a single env cell sits barely over the
-  2-sigma tolerance, or the genuine `gpt-4o | tool_calling` / `gpt-oss | react`
-  near-tie (0.495 vs 0.488) flips. Mean env delta is ~**0.017** across all seeds.
-  We report this honestly: it is **not** 10/10, and the failures cluster on a
-  statistical near-tie that is at the edge of what any 25% subsample can resolve.
+  mean |env delta| = **0.012**.
+- **Seed robustness.** The full gate **passes on 8 of 10 tested seeds** (the
+  floor-first rule gives retro a larger, less noisy sample than the old uniform
+  fraction, which improved robustness from 7/10). The 2 failures are marginal:
+  the genuine `gpt-4o | tool_calling` / `gpt-oss | react` near-tie (0.495 vs
+  0.488) flips. We report this honestly: it is **not** 10/10, and the failures
+  cluster on a statistical near-tie at the edge of what any 25% subsample can
+  resolve.
 
 ---
 
@@ -338,7 +353,8 @@ design; the remainder are decisions carried forward.
 |---|---|
 | **Default selection: Approach B (difficulty-stratified random), not Approach A** | On the real data, Approach A's preference for high-discrimination items systematically **inflated score spread** — strong systems pushed up by as much as +0.12 and weak systems down by −0.19 in overall Pass@5 — even though it preserved ranking (tau = 1.0). Random selection within difficulty bands is **unbiased for per-system scores** and gave roughly half the per-env score error. Approach A is retained as an optional, more model-dependent, ranking-only mode. |
 | **Environment-level, size-aware 2-sigma gate, not per-cell ±0.05** | A flat per-cell ±0.05 gate is **statistically impossible at 25%**: binary Pass@5 over n ≈ 14 kept items has binomial SE ≈ 0.13, so the cell mean breaches ±0.05 on noise alone regardless of method. The gate moved to the env level, where pooling shrinks the SE, with `tol_env = max(0.05, 2·sqrt(0.25/n_kept_env))`. 2-sigma (not 1-sigma) because a 1·SE band is exceeded ~32% of the time by chance. Per-cell deltas remain a diagnostic. |
-| **Tiered env budget (benchmark-level 25%), not flat 25% per scope** | Cutting tiny environments turns their scores into pure noise; cutting large ones is nearly free. Fixing the budget at the benchmark level, protecting environments ≤ `protect_max` (30) whole, and absorbing the entire cut in the large environments (at `frac_large ≈ 0.138`) concentrates the loss where it is statistically harmless and protects the fragile small environments — landing at exactly 25% overall. |
+| **Tiered env budget (benchmark-level 25%), not flat 25% per scope** | Cutting tiny environments turns their scores into pure noise; cutting large ones is nearly free. Fixing the budget at the benchmark level, protecting environments ≤ `protect_max` (30) whole, and absorbing the cut in the large environments concentrates the loss where it is statistically harmless and protects the fragile small environments — landing at exactly 25% overall. |
+| **Floor-first allocation across large envs, not a uniform fraction** | A uniform `frac_large` (≈ 0.138) cut retro from 124 to 17 items — *below* the `protect_max` threshold we deemed too small to subsample, which is self-contradictory. The floor-first rule grants every kept env `min_env_keep` (= `protect_max` = 30) items first, then spreads leftover by size, so **no kept env is smaller than a protected one**. On real data retro→33/wetlab→35/spectra→40, and seed robustness rose from 7/10 to 8/10 because retro's larger sample is less noisy. A proportional fallback handles budgets too small to fund all floors. |
 | **~25% target** | Roughly 4× cost reduction while leaving enough items at the *environment* level to keep env-mean sampling noise inside the size-aware tolerance. |
 | **Question-level granularity; keep all scopes** | Preserves full coverage of the task taxonomy; the leaderboard reports per-scope, so dropping a whole scope would change what is measured. |
 | **Empirical difficulty over full Bayesian IRT** | With only 6 systems an IRT latent-ability model is under-determined; empirical difficulty is stable and is exactly the quantity the stratifier needs. IRT kept as an optional future upgrade. |
@@ -376,11 +392,11 @@ design; the remainder are decisions carried forward.
   benchmark is a faithful *re-aggregation* of known results and a *plausible but
   unproven* predictor for new ones.
 - **The gate passes on a majority, not all, seeds.** On the real data the full
-  gate passes on 7 of 10 tested seeds; the 3 failures are marginal (a single env
-  cell barely over the 2-sigma band, or the genuine near-tie flipping). This is an
-  honest statement of the residual risk at 25%: a faithful subsample is not
-  *guaranteed* on every seed, and the near-tie between two systems is at the edge
-  of what any 25% sample can resolve.
+  gate passes on 8 of 10 tested seeds; the 2 failures are marginal — the genuine
+  `gpt-4o`/`gpt-oss` near-tie flipping. This is an honest statement of the
+  residual risk at 25%: a faithful subsample is not *guaranteed* on every seed,
+  and the near-tie between two systems is at the edge of what any 25% sample can
+  resolve.
 - **What would invalidate corral-mini.** A new system whose mini-set ranking
   disagrees with its full-set ranking by more than a `tie_eps` margin; a future
   environment whose item difficulty distribution differs markedly from the
@@ -402,9 +418,11 @@ design; the remainder are decisions carried forward.
 - **Cell** — a `(scope, system)` pair; reported as a diagnostic, not gated.
 - **Protected environment** — total items ≤ `protect_max` (default 30); kept
   whole.
-- **Budget allocation** — benchmark-level 25%: protect small envs whole, absorb
-  the entire cut in the large envs at a uniform `frac_large` (≈ 0.138 on real
-  data).
+- **Budget allocation** — benchmark-level 25%: protect small envs whole, then
+  **floor-first** for large envs (each granted `min_env_keep` items before the
+  leftover is shared by size), so no kept env is smaller than a protected one.
+- **`min_env_keep`** — per-environment floor for kept large envs (default
+  `protect_max` = 30); scaled down only if floors exceed the budget.
 - **Pass@5** — 1 if any of 5 trials succeeds; primary metric, hard gate.
 - **Average score** — mean of the 5 trial scores; secondary ranking gate.
 - **Pass^5** — all 5 trials succeed; reported only, never gated.
