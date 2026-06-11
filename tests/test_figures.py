@@ -3,10 +3,12 @@ import pandas as pd
 from corral_mini.figures import (
     plot_cell_scatter,
     plot_score_delta_bars,
+    plot_score_delta_bars_seeded,
     plot_score_change_heatmap,
     plot_difficulty_distribution,
     plot_tolerance_distribution,
     plot_strategy_comparison,
+    plot_strategy_scatter,
 )
 
 
@@ -81,4 +83,21 @@ def test_plot_strategy_comparison_writes_png(tmp_path):
                                   "inversions": 0, "kendall_tau": 1.0},
     }
     plot_strategy_comparison(comparison, out)
+    assert out.exists() and out.stat().st_size > 0
+
+
+def test_plot_score_delta_bars_seeded_writes_png(tmp_path):
+    out = tmp_path / "seeded.png"
+    minis = [MINI, FULL[FULL.item_id.str.endswith(("#2", "#3"))]]
+    plot_score_delta_bars_seeded(FULL, minis, out, "pass_at_k", 0.05)
+    assert out.exists() and out.stat().st_size > 0
+
+
+def test_plot_strategy_scatter_writes_png(tmp_path):
+    out = tmp_path / "strat_scatter.png"
+    minis_by_strategy = {
+        "uniform random": MINI,
+        "stratified random (B)": FULL[FULL.item_id.str.endswith(("#0", "#2"))],
+    }
+    plot_strategy_scatter(FULL, minis_by_strategy, out, "pass_at_k")
     assert out.exists() and out.stat().st_size > 0

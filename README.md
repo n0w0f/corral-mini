@@ -68,13 +68,18 @@ traceability.
 
 | file | shows |
 |---|---|
-| `cell_scatter_pass_at_k.png` | mini vs full per-cell Pass@5, should hug y=x |
-| `score_delta_bars_pass_at_k.png` | per-environment mean \|Δ\| with tolerance band |
-| `score_change_heatmap_abs.png` | Δ mean Pass@5 (points) per scope × system |
+| `cell_scatter_pass_at_k.png` | mini vs full per-cell Pass@5, colored by score level, sized by kept-n |
+| `score_delta_bars_pass_at_k.png` | per-env mean \|Δ\| vs each env's own size-aware tolerance (protected envs hatched) |
+| `score_delta_bars_seeded.png` | seed-averaged per-env \|Δ\| (mean ± std over 10 seeds) vs tolerance |
+| `score_change_heatmap_abs.png` | Δ mean Pass@5 (points) per scope × system; `·` marks n<5 cells |
 | `score_change_heatmap_pct.png` | relative % change (use the absolute version — % explodes on tiny base scores) |
 | `difficulty_distribution.png` | difficulty terciles + full-mean vs kept-mean (largest subsampled scope) |
 | `tolerance_distribution.png` | the size-aware 2σ tolerance used per environment |
-| `strategy_comparison.png` | uniform vs stratified-random (B) vs discrimination (A) on fidelity |
+| `strategy_comparison.png` | uniform vs stratified-random (B) vs discrimination (A) on fidelity metrics |
+| `strategy_scatter.png` | per-cell fidelity, one color per strategy — shows uniform ≈ stratified, A more scattered |
+
+Figures use the [lama-aesthetics](https://github.com/lamalab-org/lama-aesthetics)
+publication style.
 
 ## Methodology
 

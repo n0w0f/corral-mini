@@ -12,11 +12,16 @@ from corral_mini.report import render_fidelity_report
 from corral_mini.figures import (
     plot_cell_scatter,
     plot_score_delta_bars,
+    plot_score_delta_bars_seeded,
     plot_score_change_heatmap,
     plot_difficulty_distribution,
     plot_tolerance_distribution,
     plot_strategy_comparison,
+    plot_strategy_scatter,
 )
+
+_STRATEGY_NAMES = {"uniform": "uniform random", "random": "stratified random (B)",
+                   "discrimination": "discrimination (A)"}
 
 
 def _mini_from_selection(long, selected):
@@ -26,22 +31,30 @@ def _mini_from_selection(long, selected):
 
 
 def _compare_strategies(long, stats, frac, protect_max, min_env_keep, tolerance, seed):
-    """Run each selection strategy and summarize its fidelity for plotting."""
-    out = {}
-    names = {"uniform": "uniform random", "random": "stratified random (B)",
-             "discrimination": "discrimination (A)"}
-    for method, label in names.items():
+    """Run each selection strategy; return (summary, mini_by_strategy) for plotting."""
+    summary, minis = {}, {}
+    for method, label in _STRATEGY_NAMES.items():
         sel = select_items(stats, frac=frac, protect_max=protect_max,
                            min_env_keep=min_env_keep, method=method, seed=seed)
         mini = _mini_from_selection(long, sel)
-        rep = validate_fidelity(long, mini, tolerance=tolerance)
-        pak = rep["pass_at_k"]
-        out[label] = {
+        minis[label] = mini
+        pak = validate_fidelity(long, mini, tolerance=tolerance)["pass_at_k"]
+        summary[label] = {
             "mean_env_delta": pak["mean_abs_env_delta"],
             "max_env_delta": pak["max_abs_env_delta"],
             "inversions": pak["inversions_overall"],
             "kendall_tau": pak["kendall_tau_overall"],
         }
+    return summary, minis
+
+
+def _minis_across_seeds(long, stats, frac, protect_max, min_env_keep, method, seeds):
+    """Mini per-trial frames for the default method across several seeds."""
+    out = []
+    for s in seeds:
+        sel = select_items(stats, frac=frac, protect_max=protect_max,
+                           min_env_keep=min_env_keep, method=method, seed=s)
+        out.append(_mini_from_selection(long, sel))
     return out
 
 
@@ -55,6 +68,7 @@ def run_pipeline(
     method: str = "random",
     tolerance: float = 0.05,
     seed: int = 20260611,
+    seed_sweep: tuple = (1, 7, 13, 42, 99, 20260611, 2024, 555, 7777, 31415),
 ) -> dict:
     """Run load → stats → select → validate → manifest → report → figures.
 
@@ -63,6 +77,7 @@ def run_pipeline(
     method is "random" (Approach B, default) or "discrimination" (Approach A).
     min_env_keep is the per-environment floor for kept envs (defaults to
     protect_max, so every kept env is at least as large as a protected one).
+    seed_sweep is the set of seeds used for the seed-averaged fidelity figure.
     """
     output_dir = Path(output_dir)
     reports = load_reports_cached(Path(cache_path))
@@ -105,9 +120,21 @@ def run_pipeline(
                                  scope=demo_scope)
     plot_tolerance_distribution(selected, fig_dir / "tolerance_distribution.png",
                                 base_tol=tolerance)
-    comparison = _compare_strategies(long, stats, frac, protect_max,
-                                     min_env_keep, tolerance, seed)
+
+    # strategy comparison: summary bars + overlaid per-cell scatter (answers
+    # "why does uniform do as well as stratified?")
+    comparison, minis_by_strategy = _compare_strategies(
+        long, stats, frac, protect_max, min_env_keep, tolerance, seed)
     plot_strategy_comparison(comparison, fig_dir / "strategy_comparison.png")
+    plot_strategy_scatter(long, minis_by_strategy,
+                          fig_dir / "strategy_scatter.png", "pass_at_k")
+
+    # seed-averaged per-env fidelity with error bars
+    seed_minis = _minis_across_seeds(long, stats, frac, protect_max,
+                                     min_env_keep, method, list(seed_sweep))
+    plot_score_delta_bars_seeded(long, seed_minis,
+                                 fig_dir / "score_delta_bars_seeded.png",
+                                 "pass_at_k", tolerance)
 
     verdict = "PASS" if report["passed"] else "FAIL"
     logger.info(f"Fidelity gate: {verdict}  "
