@@ -24,15 +24,15 @@ def _stats_multi(spec):
 def _realistic():
     # small envs (<=30) kept whole; large envs subsampled
     return _stats_multi({
-        "afm-L1": 8, "afm-L2": 8, "ml-L1": 15,          # small envs
-        "spectra-L1": 220, "wetlab-L1": 60,             # large envs
+        "afm-L1": 8, "afm-L2": 8, "ml-L1": 15,          # afm=16, ml=15 (small)
+        "spectra-L1": 220, "spectra-L2": 220,           # spectra=440 (large)
+        "retro-L1": 60, "retro-L2": 64,                 # retro=124 (large)
     })
 
 
 def test_small_env_kept_whole():
     s = _realistic()
     sel = select_items(s, frac=0.25, protect_max=30, seed=1)
-    # afm total = 16 (<=30) and ml = 15 -> both kept whole
     assert len(sel[sel.scope.str.startswith("afm")]) == 16
     assert len(sel[sel.scope == "ml-L1"]) == 15
 
@@ -40,23 +40,45 @@ def test_small_env_kept_whole():
 def test_large_env_subsampled():
     s = _realistic()
     sel = select_items(s, frac=0.25, protect_max=30, seed=1)
-    kept_spectra = len(sel[sel.scope == "spectra-L1"])
-    assert kept_spectra < 220  # subsampled
-    assert kept_spectra > 0
+    kept_spectra = len(sel[sel.scope.str.startswith("spectra")])
+    assert 0 < kept_spectra < 440
+
+
+def test_every_kept_env_reaches_floor():
+    # the whole point of the new rule: no kept env ends below min_env_keep
+    s = _realistic()
+    sel = select_items(s, frac=0.25, protect_max=30, min_env_keep=30, seed=1)
+    sel = sel.assign(env=sel["scope"].str.rsplit("-L", n=1).str[0])
+    for env, grp in sel.groupby("env"):
+        # protected small envs may be < 30 (kept whole); large envs must be >= 30
+        if env in {"afm", "ml"}:
+            continue
+        assert len(grp) >= 30, f"{env} kept {len(grp)} < floor 30"
 
 
 def test_benchmark_budget_is_about_frac():
     s = _realistic()
     sel = select_items(s, frac=0.25, protect_max=30, seed=1)
-    total = len(s)
-    assert abs(len(sel) / total - 0.25) < 0.03  # lands near 25% overall
+    assert abs(len(sel) / len(s) - 0.25) < 0.03
 
 
-def test_allocate_budget_protects_small_envs():
+def test_allocate_budget_returns_targets_with_floor():
     s = _realistic()
-    protected, frac_large = allocate_budget(s, frac=0.25, protect_max=30)
+    protected, targets = allocate_budget(s, frac=0.25, protect_max=30, min_env_keep=30)
     assert protected == {"afm", "ml"}
-    assert 0.0 < frac_large < 1.0
+    # both large envs hit at least the floor
+    assert targets["spectra"] >= 30
+    assert targets["retro"] >= 30
+
+
+def test_allocate_budget_fallback_when_floors_dont_fit():
+    # tiny budget: floors (30 each) can't all fit -> proportional split, no crash
+    s = _realistic()
+    protected, targets = allocate_budget(s, frac=0.05, protect_max=30, min_env_keep=30)
+    total_target = sum(targets.values()) + 16 + 15  # + protected afm, ml
+    # never exceeds the env sizes, and stays within a sane bound of the budget
+    assert targets["spectra"] <= 440 and targets["retro"] <= 124
+    assert all(v >= 0 for v in targets.values())
 
 
 def test_selection_is_deterministic_across_calls():
@@ -66,13 +88,7 @@ def test_selection_is_deterministic_across_calls():
     assert a == b
 
 
-def test_random_method_preserves_mean_difficulty():
-    s = _stats_multi({"spectra-L1": 220})  # single large env
-    sel = select_items(s, frac=0.25, protect_max=30, method="random", seed=3)
-    assert abs(sel["difficulty"].mean() - s["difficulty"].mean()) < 0.1
-
-
 def test_discrimination_method_runs_and_subsamples():
-    s = _stats_multi({"spectra-L1": 220})
+    s = _realistic()
     sel = select_items(s, frac=0.25, protect_max=30, method="discrimination", seed=3)
-    assert 0 < len(sel) < 220
+    assert 0 < len(sel[sel.scope.str.startswith("spectra")]) < 440

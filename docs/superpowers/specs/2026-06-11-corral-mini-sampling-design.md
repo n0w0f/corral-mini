@@ -62,12 +62,20 @@ The selection is driven by the existing results of **3 models × 2 agent types
   25% per scope.
 - **Small-environment protection:** environments whose total item count is
   ≤ `protect_max` (default **30**) are **kept whole** (on real data: ml=15,
-  md=19, catalyst=24, afm=29, resistor=30). The entire 25% cut is absorbed by
-  the **large environments** (retro=124, wetlab=220, spectra=440), each
-  subsampled at the fraction needed to hit the benchmark-level budget
-  (≈14% on real data). This concentrates cuts where they are statistically
-  harmless and protects fragile small environments. Within a kept large
-  environment, the per-scope keep fraction is uniform.
+  md=19, catalyst=24, afm=29, resistor=30).
+- **Floor-first budget for large environments:** the 25% cut is absorbed by the
+  **large environments** (retro=124, wetlab=220, spectra=440), but not by a flat
+  fraction — that would push a large env *below* the protection level (the old
+  rule cut retro 124→17, smaller than a protected env, which is incoherent).
+  Instead every kept large env is first granted a **floor** of `min_env_keep`
+  items (default = `protect_max` = 30), so **no kept environment ends up smaller
+  than a protected one**; the **leftover** budget is then spread proportionally
+  to environment size. On real data: retro→33, wetlab→35, spectra→40 (exactly
+  25% overall). The per-environment target is split across that env's scopes
+  proportionally (largest-remainder), so the floor is an *environment*-level
+  guarantee, not per-scope. **Fallback:** if the floors exceed the available
+  budget (aggressive `frac`), the remaining budget is split proportionally
+  instead (an equalized, lowered floor) so no env starves.
 - **Reproducible & seeded:** the manifest is regenerable; selection is
   deterministic given a seed (stable SHA-256 hash, not Python's randomized
   `hash()`).
@@ -125,19 +133,24 @@ Per `item_id`, aggregating over the 6 systems:
 
 ## 6. Selection
 
-### Budget allocation (benchmark-level 25%)
+### Budget allocation (benchmark-level 25%, floor-first)
 
 1. Compute total scope×item pairs `N` and budget `B = round(0.25 × N)`.
 2. Environments with total items ≤ `protect_max` (default 30) are **kept
-   whole**; their items count against `B`.
-3. The remaining budget `B − protected` is spread over the large environments;
-   each large environment's scopes are subsampled at a uniform fraction
-   `frac_large = (B − protected) / large_total` so the benchmark-level total
-   lands at 25%.
+   whole**; their items count against `B`. Remaining budget
+   `R = B − protected_count`.
+3. Each large environment is granted a **floor** of `min(size, min_env_keep)`
+   items (`min_env_keep` defaults to `protect_max`).
+4. The **leftover** `R − Σ floors` is distributed proportionally to environment
+   size; each env's target is capped at its size.
+5. Each env target is split across that env's scopes proportionally
+   (largest-remainder rounding) to give per-scope keep-counts.
+6. **Fallback:** if `Σ floors > R`, split `R` proportionally to size instead
+   (equalized lowered floor) so the benchmark total is respected.
 
 ### Approach B — difficulty-stratified random (DEFAULT)
 
-For each subsampled scope, with keep-count `k = max(min_floor, round(frac × n))`:
+For each subsampled scope, with its allocated per-scope keep-count `k`:
 
 1. Stratify items into difficulty terciles on `d_i` (rank-based bands).
 2. Allocate `k` proportionally across bands.

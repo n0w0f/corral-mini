@@ -84,33 +84,94 @@ def _select_one_scope(
 
 
 def allocate_budget(
-    stats: pd.DataFrame, frac: float, protect_max: int
-) -> tuple[set[str], float]:
-    """Decide which environments are protected and the keep-fraction for the rest.
+    stats: pd.DataFrame,
+    frac: float,
+    protect_max: int,
+    min_env_keep: int | None = None,
+) -> tuple[set[str], dict[str, int]]:
+    """Allocate the benchmark-level budget across environments.
 
-    Returns ``(protected_envs, frac_large)`` where protected environments are kept
-    whole and every large-environment scope is subsampled at ``frac_large`` so the
-    benchmark-level total lands at ``frac``.
+    Rules:
+      1. Environments with total items <= ``protect_max`` are **protected** (kept
+         whole). Their items count against the budget.
+      2. Each large environment is first granted a **floor** of
+         ``min(env_size, min_env_keep)`` items — so no kept environment ends up
+         smaller than ``min_env_keep`` (which defaults to ``protect_max``, making
+         every kept env at least as large as a protected one).
+      3. Any **leftover** budget after floors is distributed proportionally to
+         environment size.
+      4. **Fallback:** if the floors alone exceed the remaining budget, the
+         remaining budget is split proportionally instead (an equalized,
+         lowered floor) so the benchmark-level total is respected and no env
+         starves.
+
+    Returns ``(protected_envs, targets)`` where ``targets`` maps each large
+    environment to its target kept-item count. Protected envs are not in
+    ``targets`` (they are kept whole).
     """
+    if min_env_keep is None:
+        min_env_keep = protect_max
+
     env_sizes = stats.assign(_env=stats["scope"].map(_env_of)).groupby("_env").size()
     total = int(env_sizes.sum())
     budget = round(frac * total)
 
     protected = set(env_sizes[env_sizes <= protect_max].index)
     protected_count = int(env_sizes[env_sizes <= protect_max].sum())
-    large_total = int(env_sizes[env_sizes > protect_max].sum())
+    large = env_sizes[env_sizes > protect_max]
 
-    if large_total == 0:
-        return protected, 0.0
-    frac_large = max(0.0, (budget - protected_count) / large_total)
-    return protected, frac_large
+    if large.empty:
+        return protected, {}
+
+    remaining = max(0, budget - protected_count)
+    large_total = int(large.sum())
+
+    floors = {env: min(int(n), min_env_keep) for env, n in large.items()}
+    floor_sum = sum(floors.values())
+
+    if floor_sum > remaining:
+        # Fallback: floors don't fit — split remaining proportionally to size,
+        # capped at env size. This yields an equalized, lowered floor.
+        targets = {
+            env: min(int(n), max(0, round(remaining * int(n) / large_total)))
+            for env, n in large.items()
+        }
+        return protected, targets
+
+    # Floors fit. Distribute leftover proportionally to size, capped at env size.
+    leftover = remaining - floor_sum
+    targets = {}
+    for env, n in large.items():
+        extra = round(leftover * int(n) / large_total) if large_total else 0
+        targets[env] = min(int(n), floors[env] + extra)
+    return protected, targets
+
+
+def _split_env_target_across_scopes(
+    scope_sizes: dict[str, int], env_target: int
+) -> dict[str, int]:
+    """Split a per-env target keep-count across its scopes, proportional to size.
+
+    Largest-remainder rounding so the per-scope counts sum exactly to env_target.
+    """
+    env_size = sum(scope_sizes.values())
+    if env_size == 0 or env_target >= env_size:
+        return dict(scope_sizes)  # keep all
+    raw = {s: env_target * n / env_size for s, n in scope_sizes.items()}
+    floored = {s: int(np.floor(v)) for s, v in raw.items()}
+    deficit = env_target - sum(floored.values())
+    # hand out the remaining units to the largest fractional remainders
+    remainders = sorted(raw, key=lambda s: raw[s] - floored[s], reverse=True)
+    for s in remainders[:deficit]:
+        floored[s] = min(scope_sizes[s], floored[s] + 1)
+    return floored
 
 
 def select_items(
     stats: pd.DataFrame,
     frac: float = 0.25,
-    min_floor: int = 1,
     protect_max: int = 30,
+    min_env_keep: int | None = None,
     method: str = "random",
     seed: int = 20260611,
 ) -> pd.DataFrame:
@@ -119,8 +180,10 @@ def select_items(
     Args:
         stats: output of compute_item_stats (one row per item, with a ``scope``).
         frac: benchmark-level keep fraction (default 0.25).
-        min_floor: minimum kept items per subsampled scope.
         protect_max: environments with total items <= this are kept whole.
+        min_env_keep: per-environment floor for kept envs (defaults to
+            ``protect_max`` — so every kept env is at least as large as a
+            protected one). Scaled down only if floors exceed the budget.
         method: "random" (Approach B, default, unbiased) or "discrimination"
             (Approach A, ranking-focused, inflates score spread).
         seed: base RNG seed; per-scope seeds derive deterministically from it.
@@ -128,11 +191,22 @@ def select_items(
     Returns:
         DataFrame of selected item rows (same columns as ``stats``).
     """
-    protected, frac_large = allocate_budget(stats, frac, protect_max)
+    protected, env_targets = allocate_budget(stats, frac, protect_max, min_env_keep)
     logger.info(
         f"Budget: protected envs {sorted(protected)} kept whole; "
-        f"large envs subsampled at frac={frac_large:.3f} (method={method})"
+        f"large-env targets {env_targets} (method={method})"
     )
+
+    # per-env scope sizes, to split each env target across its scopes
+    scope_sizes_by_env: dict[str, dict[str, int]] = {}
+    for scope, grp in stats.groupby("scope"):
+        scope_sizes_by_env.setdefault(_env_of(scope), {})[scope] = len(grp)
+
+    scope_targets: dict[str, int] = {}
+    for env, target in env_targets.items():
+        scope_targets.update(
+            _split_env_target_across_scopes(scope_sizes_by_env[env], target)
+        )
 
     out = []
     for scope, grp in stats.groupby("scope"):
@@ -142,7 +216,7 @@ def select_items(
             logger.info(f"{scope}: env '{env}' protected — kept whole ({n})")
             out.append(grp)
             continue
-        k = max(min_floor, round(frac_large * n))
+        k = max(1, scope_targets.get(scope, 0))
         scope_rng = np.random.default_rng(seed + _stable_hash(scope))
         sel = _select_one_scope(grp, k, scope_rng, method)
         logger.info(f"{scope}: kept {len(sel)}/{n}")

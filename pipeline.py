@@ -17,8 +17,8 @@ def run_pipeline(
     output_dir: str = "results",
     verbosity: str | None = "workflow",
     frac: float = 0.25,
-    min_floor: int = 1,
     protect_max: int = 30,
+    min_env_keep: int | None = None,
     method: str = "random",
     tolerance: float = 0.05,
     seed: int = 20260611,
@@ -28,14 +28,16 @@ def run_pipeline(
     verbosity defaults to the canonical "workflow" condition; pass None to pool
     all verbosities (not recommended — mixes experimental conditions).
     method is "random" (Approach B, default) or "discrimination" (Approach A).
+    min_env_keep is the per-environment floor for kept envs (defaults to
+    protect_max, so every kept env is at least as large as a protected one).
     """
     output_dir = Path(output_dir)
     reports = load_reports_cached(Path(cache_path))
     long = flatten_reports(reports, verbosity=verbosity)
 
     stats = compute_item_stats(long)
-    selected = select_items(stats, frac=frac, min_floor=min_floor,
-                            protect_max=protect_max, method=method, seed=seed)
+    selected = select_items(stats, frac=frac, protect_max=protect_max,
+                            min_env_keep=min_env_keep, method=method, seed=seed)
 
     # filter on (scope, item_id) pairs: item_ids can repeat across scopes
     selected_pairs = set(zip(selected["scope"], selected["item_id"]))
