@@ -5,3 +5,6 @@ data/
 .env
 results/figures/*.png
 .pytest_cache/
+
+# exploratory per-verbosity scratch runs
+results_*/
