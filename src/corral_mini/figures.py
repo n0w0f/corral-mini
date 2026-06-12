@@ -81,50 +81,55 @@ def plot_score_delta_bars_seeded(full, minis: list, out_path: Path,
     _save(fig, out_path)
 
 
-def plot_score_change_heatmap(full, mini, out_path: Path, metric: str = "pass_at_k",
-                              relative: bool = False) -> None:
-    """Heatmap of score change per (scope × system), **annotated with kept-n**.
+def plot_score_heatmaps(full, mini, out_path: Path, metric: str = "pass_at_k") -> None:
+    """Side-by-side heatmaps of mean ``metric`` per (scope × system): full vs mini.
 
-    Cells with fewer than ``_SMALL_N`` kept items are marked with a dot — their
-    swings are small-sample quantization, not fidelity loss.
+    Both panels share one 0–1 color scale so the eye reads "same picture, lighter
+    sampling" rather than a single hard-to-anchor delta. Each cell is annotated
+    with its score; mini cells with fewer than ``_SMALL_N`` kept items carry a ``·``
+    (their value is small-sample quantized, not a fidelity loss).
     """
     m = _cell_table(full, mini, metric)
     kept = mini[["scope", "item_id"]].drop_duplicates().groupby("scope").size()
     m["n_kept"] = m["scope"].map(kept).fillna(0).astype(int)
 
-    if relative:
-        m["delta"] = np.where(m["full"] > 0, (m["mini"] - m["full"]) / m["full"] * 100, np.nan)
-        label, vmax = "% change in mean Pass@5", 50.0
-        note = "relative % explodes when the full base score is tiny — prefer the absolute version"
-    else:
-        m["delta"] = (m["mini"] - m["full"]) * 100  # percentage points
-        label, vmax = "Δ mean Pass@5 (points)", 25.0
-        note = f"protected envs = 0 (kept whole); scopes with a · have n<{_SMALL_N} kept (small-sample noise)"
+    full_p = m.pivot(index="scope", columns="system", values="full").sort_index()
+    mini_p = m.pivot(index="scope", columns="system", values="mini").reindex_like(full_p)
+    nk = m.pivot(index="scope", columns="system", values="n_kept").reindex_like(full_p)
 
-    pivot = m.pivot(index="scope", columns="system", values="delta").sort_index()
-    nk = m.pivot(index="scope", columns="system", values="n_kept").reindex_like(pivot)
-    data = pivot.values
+    n_rows, n_cols = full_p.shape
+    # Compact: ~0.34 in per scope row, ~0.62 in per system column, per panel.
+    fig_w = 2 * (0.62 * n_cols + 1.0) + 0.8
+    fig_h = 0.34 * n_rows + 1.6
+    fig, axes = plt.subplots(1, 2, figsize=(fig_w, fig_h), sharey=True)
 
-    fig, ax = plt.subplots(figsize=(1.5 * pivot.shape[1] + 3, 0.5 * pivot.shape[0] + 2))
-    im = ax.imshow(data, cmap="RdBu_r", vmin=-vmax, vmax=vmax, aspect="auto")
-    ax.set_xticks(range(pivot.shape[1]))
-    ax.set_xticklabels(pivot.columns, rotation=45, ha="right", fontsize=8)
-    ax.set_yticks(range(pivot.shape[0]))
-    ax.set_yticklabels(pivot.index, fontsize=8)
-    for i in range(pivot.shape[0]):
-        for j in range(pivot.shape[1]):
-            v = data[i, j]
-            if np.isnan(v):
-                continue
-            n = nk.values[i, j]
-            flag = "·" if (not np.isnan(n) and n < _SMALL_N) else ""
-            ax.text(j, i, f"{v:.0f}{flag}", ha="center", va="center",
-                    fontsize=7, color="black")
-    ax.set_title(f"Score change: mini − full ({'relative' if relative else 'absolute'})",
-                 fontsize=9)
-    ax.text(0.5, -0.22, note, transform=ax.transAxes, ha="center", va="top",
-            fontsize=7, style="italic", color="0.4")
-    fig.colorbar(im, ax=ax, label=label, shrink=0.8)
+    for ax, pivot, title, annotate_n in [
+        (axes[0], full_p, "Full suite", False),
+        (axes[1], mini_p, "Corral-mini", True),
+    ]:
+        data = pivot.values
+        im = ax.imshow(data, cmap="viridis", vmin=0.0, vmax=1.0, aspect="auto")
+        ax.set_xticks(range(n_cols))
+        ax.set_xticklabels(pivot.columns, rotation=45, ha="right", fontsize=7)
+        ax.set_title(title, fontsize=9)
+        for i in range(n_rows):
+            for j in range(n_cols):
+                v = data[i, j]
+                if np.isnan(v):
+                    continue
+                n = nk.values[i, j]
+                flag = "·" if (annotate_n and not np.isnan(n) and n < _SMALL_N) else ""
+                txt_color = "white" if v < 0.55 else "black"
+                ax.text(j, i, f"{v:.2f}{flag}", ha="center", va="center",
+                        fontsize=6, color=txt_color)
+
+    axes[0].set_yticks(range(n_rows))
+    axes[0].set_yticklabels(full_p.index, fontsize=7)
+    fig.suptitle(f"Mean {metric} per scope×system pair", fontsize=10, y=1.0)
+    note = f"shared 0–1 scale; mini cells with a · have n<{_SMALL_N} kept (small-sample noise)"
+    fig.text(0.5, -0.02, note, ha="center", va="top", fontsize=7,
+             style="italic", color="0.4")
+    fig.colorbar(im, ax=axes, label=f"mean {metric}", shrink=0.7, pad=0.02)
     _save(fig, out_path)
 
 

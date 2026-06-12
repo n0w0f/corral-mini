@@ -1,7 +1,7 @@
 import pandas as pd
 from corral_mini.figures import (
     plot_score_delta_bars_seeded,
-    plot_score_change_heatmap,
+    plot_score_heatmaps,
     plot_tolerance_distribution,
     plot_strategy_scatter,
 )
@@ -28,12 +28,10 @@ SELECTED = pd.DataFrame({
 })
 
 
-def test_plot_score_change_heatmap_abs_and_pct(tmp_path):
-    a = tmp_path / "hm_abs.png"
-    p = tmp_path / "hm_pct.png"
-    plot_score_change_heatmap(FULL, MINI, a, relative=False)
-    plot_score_change_heatmap(FULL, MINI, p, relative=True)
-    assert a.stat().st_size > 0 and p.stat().st_size > 0
+def test_plot_score_heatmaps_writes_png(tmp_path):
+    out = tmp_path / "score_heatmaps.png"
+    plot_score_heatmaps(FULL, MINI, out)
+    assert out.exists() and out.stat().st_size > 0
 
 
 def test_plot_tolerance_distribution_writes_png(tmp_path):

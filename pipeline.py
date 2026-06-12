@@ -11,7 +11,7 @@ from corral_mini.manifest import build_manifest, write_manifest
 from corral_mini.report import render_fidelity_report
 from corral_mini.figures import (
     plot_score_delta_bars_seeded,
-    plot_score_change_heatmap,
+    plot_score_heatmaps,
     plot_tolerance_distribution,
     plot_strategy_scatter,
 )
@@ -122,9 +122,8 @@ def run_pipeline(
     plot_strategy_scatter(long, minis_by_strategy,
                           fig_dir / "strategy_scatter.png", "pass_at_k")
 
-    # 3. Where residual change lives: scope×system score-change heatmap.
-    plot_score_change_heatmap(long, mini, fig_dir / "score_change_heatmap_abs.png",
-                              "pass_at_k", relative=False)
+    # 3. Where residual change lives: full vs mini score heatmaps (scope×system).
+    plot_score_heatmaps(long, mini, fig_dir / "score_heatmaps.png", "pass_at_k")
 
     # 4. How the gate scales: per-env size-aware tolerances used.
     plot_tolerance_distribution(selected, fig_dir / "tolerance_distribution.png",

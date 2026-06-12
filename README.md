@@ -70,7 +70,7 @@ traceability.
 |---|---|
 | `score_delta_bars_seeded.png` | **headline result** — seed-averaged per-env \|Δ\| (mean ± std over 10 seeds) vs each env's own size-aware tolerance |
 | `strategy_scatter.png` | **why this method** — fidelity per scope×system pair, one facet per strategy; global-uniform (τ=0.70) worst, stratified-B (τ=0.91) best |
-| `score_change_heatmap_abs.png` | **where residual change lives** — Δ mean Pass@5 (points) per scope × system; `·` marks n<5 scopes |
+| `score_heatmaps.png` | **same picture, lighter sampling** — mean Pass@5 per scope × system, full vs mini side by side on a shared 0–1 scale; `·` marks mini cells with n<5 kept |
 | `tolerance_distribution.png` | **how the gate scales** — the size-aware 2σ tolerance used per environment |
 
 Figures use the [lama-aesthetics](https://github.com/lamalab-org/lama-aesthetics)
