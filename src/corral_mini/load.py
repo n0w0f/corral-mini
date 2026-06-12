@@ -9,6 +9,38 @@ from loguru import logger
 
 _VERBOSITY_COL = "Tool Verbosity"
 
+_TASK_REGISTRY_PATH = Path(__file__).parent / "data" / "task_registry.json"
+
+
+def load_task_registry() -> dict[str, list[str]]:
+    """Return the canonical task-level registry: ``{scope: [task_id, ...]}``.
+
+    Sourced from each environment's ``tasks_json`` (parent task definitions),
+    excluding ``subtasks_json``. This is the granularity corral-mini operates
+    on — whole tasks, not their decomposed subtasks.
+    """
+    reg = json.loads(_TASK_REGISTRY_PATH.read_text())
+    return reg["scopes"]
+
+
+def filter_to_tasks(long: pd.DataFrame) -> pd.DataFrame:
+    """Restrict a long per-trial table to canonical task-level items only.
+
+    The raw reports mix parent tasks and their subtasks under one flat
+    ``item_id`` space. corral-mini is built at task granularity, so we keep only
+    the item_ids that appear in the canonical task registry. Logs any registry
+    task missing from the data and any data items dropped as subtasks.
+    """
+    reg = load_task_registry()
+    keep = {(scope, tid) for scope, ids in reg.items() for tid in ids}
+    mask = long.apply(lambda r: (r["scope"], r["item_id"]) in keep, axis=1)
+    out = long[mask].reset_index(drop=True)
+    n_before = long["item_id"].nunique()
+    n_after = out["item_id"].nunique()
+    logger.info(f"Task-level filter: kept {n_after} task items "
+                f"(dropped {n_before - n_after} subtask items)")
+    return out
+
 
 def flatten_reports(reports: pd.DataFrame, verbosity: str | None = None) -> pd.DataFrame:
     """Flatten the nested `Task Results` column into one row per trial.

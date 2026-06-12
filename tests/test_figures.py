@@ -1,10 +1,14 @@
 import pandas as pd
+import json
+
 from corral_mini.figures import (
     plot_score_delta_bars_seeded,
     plot_score_heatmaps,
     plot_tolerance_distribution,
     plot_strategy_scatter,
+    plot_full_vs_mini_run,
 )
+from corral_mini.compare_run import compare_full_vs_mini
 
 
 def _trials(system, item, scope, val):
@@ -54,4 +58,17 @@ def test_plot_strategy_scatter_writes_png(tmp_path):
         "stratified random (B)": FULL[FULL.item_id.str.endswith(("#0", "#2"))],
     }
     plot_strategy_scatter(FULL, minis_by_strategy, out, "pass_at_k")
+    assert out.exists() and out.stat().st_size > 0
+
+
+def test_plot_full_vs_mini_run_writes_png(tmp_path):
+    manifest = {"scopes": {
+        "spectra-L1": {"item_ids": ["spectra-L1#0", "spectra-L1#1"]},
+        "wetlab-L1": {"item_ids": ["wetlab-L1#0", "wetlab-L1#1"]},
+    }}
+    mp = tmp_path / "m.json"
+    mp.write_text(json.dumps(manifest))
+    res = compare_full_vs_mini(FULL, mp)
+    out = tmp_path / "run.png"
+    plot_full_vs_mini_run(res, out, "test-model")
     assert out.exists() and out.stat().st_size > 0

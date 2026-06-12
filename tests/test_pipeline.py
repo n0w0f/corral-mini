@@ -25,8 +25,9 @@ def test_pipeline_runs_and_writes_outputs(tmp_path):
     cache = tmp_path / "reports.jsonl"
     _make_reports(cache)
     outdir = tmp_path / "results"
+    # task_filter=False: synthetic IDs aren't in the canonical registry
     result = run_pipeline(cache_path=cache, output_dir=outdir, frac=0.25,
-                          protect_max=30, seed=1)
+                          protect_max=30, seed=1, task_filter=False)
 
     assert (outdir / "manifest" / "corral_mini_tasks.json").exists()
     assert (outdir / "report" / "fidelity_report.md").exists()

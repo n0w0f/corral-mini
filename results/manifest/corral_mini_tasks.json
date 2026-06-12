@@ -1,87 +1,31 @@
 {
   "summary": {
-    "total_kept": 225,
-    "total_full": 901,
-    "keep_fraction": 0.2497,
+    "total_kept": 58,
+    "total_full": 115,
+    "keep_fraction": 0.5043,
     "n_scopes": 17
   },
   "scopes": {
     "afm-L1": {
-      "kept": 8,
-      "total": 8,
+      "kept": 1,
+      "total": 1,
       "item_ids": [
-        "afm_experiment_level_1",
-        "image_capture_1_subtask_level_1",
-        "image_capture_2_subtask_level_1",
-        "image_capture_3_subtask_level_1",
-        "parameter_set_subtask_level_1",
-        "roughness_1_subtask_level_1",
-        "roughness_2_subtask_level_1",
-        "roughness_3_subtask_level_1"
+        "afm_experiment_level_1"
       ],
       "items": [
         {
           "item_id": "afm_experiment_level_1",
           "difficulty": 0.4667,
-          "discrimination": -0.139,
+          "discrimination": -0.087,
           "trial_variance": 0.12
-        },
-        {
-          "item_id": "image_capture_1_subtask_level_1",
-          "difficulty": 0.6,
-          "discrimination": 0.5808,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "image_capture_2_subtask_level_1",
-          "difficulty": 0.5333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "image_capture_3_subtask_level_1",
-          "difficulty": 0.4667,
-          "discrimination": 0.5808,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "parameter_set_subtask_level_1",
-          "difficulty": 0.7333,
-          "discrimination": null,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "roughness_1_subtask_level_1",
-          "difficulty": 0.8,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "roughness_2_subtask_level_1",
-          "difficulty": 0.7333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "roughness_3_subtask_level_1",
-          "difficulty": 0.7333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
         }
       ]
     },
     "afm-L2": {
-      "kept": 8,
-      "total": 8,
+      "kept": 1,
+      "total": 1,
       "item_ids": [
-        "afm_experiment_level_2",
-        "image_capture_1_subtask_level_2",
-        "image_capture_2_subtask_level_2",
-        "image_capture_3_subtask_level_2",
-        "parameter_set_subtask_level_2",
-        "roughness_1_subtask_level_2",
-        "roughness_2_subtask_level_2",
-        "roughness_3_subtask_level_2"
+        "afm_experiment_level_2"
       ],
       "items": [
         {
@@ -89,64 +33,14 @@
           "difficulty": 0.0,
           "discrimination": null,
           "trial_variance": 0.0
-        },
-        {
-          "item_id": "image_capture_1_subtask_level_2",
-          "difficulty": 0.1667,
-          "discrimination": 0.5998,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "image_capture_2_subtask_level_2",
-          "difficulty": 0.2,
-          "discrimination": 0.1554,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "image_capture_3_subtask_level_2",
-          "difficulty": 0.2333,
-          "discrimination": 0.5998,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "parameter_set_subtask_level_2",
-          "difficulty": 0.1667,
-          "discrimination": -0.1401,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "roughness_1_subtask_level_2",
-          "difficulty": 0.6667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "roughness_2_subtask_level_2",
-          "difficulty": 0.7,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "roughness_3_subtask_level_2",
-          "difficulty": 0.7333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0667
         }
       ]
     },
     "afm-L3": {
-      "kept": 9,
-      "total": 9,
+      "kept": 1,
+      "total": 1,
       "item_ids": [
-        "afm_experiment_level_3",
-        "image_capture_1_subtask_level_3",
-        "image_capture_2_subtask_level_3",
-        "image_capture_3_subtask_level_3",
-        "parameter_set_subtask_level_3",
-        "roughness_1_subtask_level_3",
-        "roughness_2_subtask_level_3",
-        "roughness_3_subtask_level_3",
-        "roughness_relationship_level_3"
+        "afm_experiment_level_3"
       ],
       "items": [
         {
@@ -154,260 +48,44 @@
           "difficulty": 0.0,
           "discrimination": null,
           "trial_variance": 0.0
-        },
-        {
-          "item_id": "image_capture_1_subtask_level_3",
-          "difficulty": 0.2,
-          "discrimination": 0.5763,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "image_capture_2_subtask_level_3",
-          "difficulty": 0.0667,
-          "discrimination": 0.2028,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "image_capture_3_subtask_level_3",
-          "difficulty": 0.0667,
-          "discrimination": 0.2028,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "parameter_set_subtask_level_3",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "roughness_1_subtask_level_3",
-          "difficulty": 0.6,
-          "discrimination": 0.3801,
-          "trial_variance": 0.12
-        },
-        {
-          "item_id": "roughness_2_subtask_level_3",
-          "difficulty": 0.7,
-          "discrimination": 0.3801,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "roughness_3_subtask_level_3",
-          "difficulty": 0.6667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "roughness_relationship_level_3",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
         }
       ]
     },
     "afm-L4": {
-      "kept": 4,
-      "total": 4,
+      "kept": 1,
+      "total": 1,
       "item_ids": [
-        "afm_experiment_level_4",
-        "parameter_set_subtask_level_4",
-        "roughness_relationship_level_4",
-        "roughness_subtask_level_4"
+        "afm_experiment_level_4"
       ],
       "items": [
         {
           "item_id": "afm_experiment_level_4",
           "difficulty": 0.0667,
-          "discrimination": -0.12,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "parameter_set_subtask_level_4",
-          "difficulty": 0.0333,
-          "discrimination": 0.5559,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "roughness_relationship_level_4",
-          "difficulty": 0.0667,
-          "discrimination": 0.2028,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "roughness_subtask_level_4",
-          "difficulty": 0.1667,
-          "discrimination": -0.2747,
+          "discrimination": -0.2523,
           "trial_variance": 0.0533
         }
       ]
     },
     "catalyst-L1": {
-      "kept": 24,
-      "total": 24,
+      "kept": 3,
+      "total": 3,
       "item_ids": [
-        "cu20_add_adsorbate",
-        "cu20_choose_adsorption_site",
-        "cu20_choose_slab",
-        "cu20_create_molecule",
-        "cu20_enumerate_slabs",
-        "cu20_get_adsorption_sites",
-        "cu20_retrieve_structure",
         "cu2o_workflow",
-        "si_add_adsorbate",
-        "si_choose_adsorption_site",
-        "si_choose_slab",
-        "si_create_molecule",
-        "si_enumerate_slabs",
-        "si_get_adsorption_sites",
-        "si_retrieve_structure",
         "si_workflow",
-        "tio2_add_adsorbate",
-        "tio2_choose_adsorption_site",
-        "tio2_choose_slab",
-        "tio2_create_molecule",
-        "tio2_enumerate_slabs",
-        "tio2_get_adsorption_sites",
-        "tio2_retrieve_structure",
         "tio2_workflow"
       ],
       "items": [
         {
-          "item_id": "cu20_add_adsorbate",
-          "difficulty": 0.6667,
-          "discrimination": 0.7355,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "cu20_choose_adsorption_site",
-          "difficulty": 0.8,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "cu20_choose_slab",
-          "difficulty": 0.7667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "cu20_create_molecule",
-          "difficulty": 0.9667,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "cu20_enumerate_slabs",
-          "difficulty": 0.7667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "cu20_get_adsorption_sites",
-          "difficulty": 0.7,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "cu20_retrieve_structure",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
           "item_id": "cu2o_workflow",
           "difficulty": 0.8,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "si_add_adsorbate",
-          "difficulty": 0.7667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "si_choose_adsorption_site",
-          "difficulty": 0.9,
-          "discrimination": null,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "si_choose_slab",
-          "difficulty": 0.6667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "si_create_molecule",
-          "difficulty": 0.9333,
-          "discrimination": null,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "si_enumerate_slabs",
-          "difficulty": 0.7,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "si_get_adsorption_sites",
-          "difficulty": 0.7,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "si_retrieve_structure",
-          "difficulty": 0.8667,
-          "discrimination": null,
+          "discrimination": 0.5226,
           "trial_variance": 0.0267
         },
         {
           "item_id": "si_workflow",
           "difficulty": 0.8,
-          "discrimination": 0.3801,
+          "discrimination": 0.5226,
           "trial_variance": 0.0267
-        },
-        {
-          "item_id": "tio2_add_adsorbate",
-          "difficulty": 0.7667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "tio2_choose_adsorption_site",
-          "difficulty": 0.9,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "tio2_choose_slab",
-          "difficulty": 0.8333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "tio2_create_molecule",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "tio2_enumerate_slabs",
-          "difficulty": 0.8333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "tio2_get_adsorption_sites",
-          "difficulty": 0.7333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "tio2_retrieve_structure",
-          "difficulty": 0.9,
-          "discrimination": null,
-          "trial_variance": 0.04
         },
         {
           "item_id": "tio2_workflow",
@@ -418,129 +96,31 @@
       ]
     },
     "md-L1": {
-      "kept": 17,
-      "total": 17,
+      "kept": 3,
+      "total": 3,
       "item_ids": [
-        "aluminum_surface_1_subtask_bulk_energy_minimisation",
-        "aluminum_surface_1_subtask_potential_file",
-        "aluminum_surface_1_subtask_slab_energy_minimisation",
-        "aluminum_surface_1_subtask_structure_retrieval",
-        "aluminum_surface_1_subtask_surface",
         "aluminum_surface_energy_1",
         "na2sio3_quenching_1",
-        "na2sio3_quenching_1_subtask_equilibration",
-        "na2sio3_quenching_1_subtask_potential_file",
-        "na2sio3_quenching_1_subtask_quenching",
-        "na2sio3_quenching_1_subtask_tg_calculation",
-        "silicon_melting_1",
-        "silicon_melting_1_subtask_diffusion_coefficient",
-        "silicon_melting_1_subtask_diffusivity",
-        "silicon_melting_1_subtask_melting",
-        "silicon_melting_1_subtask_potential_file",
-        "silicon_melting_1_subtask_structure_retrieval"
+        "silicon_melting_1"
       ],
       "items": [
         {
-          "item_id": "aluminum_surface_1_subtask_bulk_energy_minimisation",
-          "difficulty": 0.7667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "aluminum_surface_1_subtask_potential_file",
-          "difficulty": 0.8333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "aluminum_surface_1_subtask_slab_energy_minimisation",
-          "difficulty": 0.5,
-          "discrimination": 0.3801,
-          "trial_variance": 0.16
-        },
-        {
-          "item_id": "aluminum_surface_1_subtask_structure_retrieval",
-          "difficulty": 0.8333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "aluminum_surface_1_subtask_surface",
-          "difficulty": 0.4667,
-          "discrimination": 0.7355,
-          "trial_variance": 0.0667
-        },
-        {
           "item_id": "aluminum_surface_energy_1",
           "difficulty": 0.4333,
-          "discrimination": 0.7153,
+          "discrimination": 0.5002,
           "trial_variance": 0.0667
         },
         {
           "item_id": "na2sio3_quenching_1",
           "difficulty": 0.3,
-          "discrimination": 0.5763,
+          "discrimination": 0.4132,
           "trial_variance": 0.0267
-        },
-        {
-          "item_id": "na2sio3_quenching_1_subtask_equilibration",
-          "difficulty": 0.7667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "na2sio3_quenching_1_subtask_potential_file",
-          "difficulty": 0.8333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "na2sio3_quenching_1_subtask_quenching",
-          "difficulty": 0.7,
-          "discrimination": null,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "na2sio3_quenching_1_subtask_tg_calculation",
-          "difficulty": 0.5667,
-          "discrimination": null,
-          "trial_variance": 0.1067
         },
         {
           "item_id": "silicon_melting_1",
           "difficulty": 0.3,
-          "discrimination": 0.9577,
+          "discrimination": 0.8611,
           "trial_variance": 0.08
-        },
-        {
-          "item_id": "silicon_melting_1_subtask_diffusion_coefficient",
-          "difficulty": 0.2667,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "silicon_melting_1_subtask_diffusivity",
-          "difficulty": 0.3667,
-          "discrimination": 0.3801,
-          "trial_variance": 0.1333
-        },
-        {
-          "item_id": "silicon_melting_1_subtask_melting",
-          "difficulty": 0.5,
-          "discrimination": 0.7355,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "silicon_melting_1_subtask_potential_file",
-          "difficulty": 0.8333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "silicon_melting_1_subtask_structure_retrieval",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.0267
         }
       ]
     },
@@ -555,512 +135,147 @@
         {
           "item_id": "aluminum_surface_energy_2",
           "difficulty": 0.5333,
-          "discrimination": 0.5503,
+          "discrimination": 0.3576,
           "trial_variance": 0.08
         },
         {
           "item_id": "silicon_melting_2",
           "difficulty": 0.1667,
-          "discrimination": 0.8555,
+          "discrimination": 0.9481,
           "trial_variance": 0.08
         }
       ]
     },
     "ml-L1": {
-      "kept": 15,
-      "total": 15,
+      "kept": 3,
+      "total": 3,
       "item_ids": [
-        "0_batch_retrieve_oxide_polymorphs",
-        "0_evaluate_model_performance",
-        "0_prepare_ml_ready_dataset",
-        "0_train_xgboost_formation_energy_model",
-        "1_batch_retrieve_nitride_polymorphs",
-        "1_evaluate_model_performance",
-        "1_prepare_ml_ready_dataset",
-        "1_train_xgboost_formation_energy_model",
-        "2_batch_retrieve_sulphide_polymorphs",
-        "2_evaluate_model_performance",
-        "2_prepare_ml_ready_dataset",
-        "2_train_xgboost_formation_energy_model",
         "ml_nitrides",
         "ml_oxides",
         "ml_sulphides"
       ],
       "items": [
         {
-          "item_id": "0_batch_retrieve_oxide_polymorphs",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "0_evaluate_model_performance",
-          "difficulty": 0.7667,
-          "discrimination": 0.5503,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "0_prepare_ml_ready_dataset",
-          "difficulty": 0.8,
-          "discrimination": null,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "0_train_xgboost_formation_energy_model",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "1_batch_retrieve_nitride_polymorphs",
-          "difficulty": 0.9,
-          "discrimination": null,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "1_evaluate_model_performance",
-          "difficulty": 0.9,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "1_prepare_ml_ready_dataset",
-          "difficulty": 0.9333,
-          "discrimination": null,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "1_train_xgboost_formation_energy_model",
-          "difficulty": 0.9667,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "2_batch_retrieve_sulphide_polymorphs",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "2_evaluate_model_performance",
-          "difficulty": 0.8333,
-          "discrimination": null,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "2_prepare_ml_ready_dataset",
-          "difficulty": 0.8333,
-          "discrimination": null,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "2_train_xgboost_formation_energy_model",
-          "difficulty": 0.9667,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
           "item_id": "ml_nitrides",
           "difficulty": 0.6,
-          "discrimination": 0.3801,
+          "discrimination": 0.5226,
           "trial_variance": 0.1067
         },
         {
           "item_id": "ml_oxides",
           "difficulty": 0.6667,
-          "discrimination": 0.3801,
+          "discrimination": 0.5226,
           "trial_variance": 0.12
         },
         {
           "item_id": "ml_sulphides",
           "difficulty": 0.5667,
-          "discrimination": 0.5503,
+          "discrimination": 0.3576,
           "trial_variance": 0.1467
         }
       ]
     },
     "resistor-L1": {
-      "kept": 30,
-      "total": 30,
+      "kept": 6,
+      "total": 6,
       "item_ids": [
         "task_0",
-        "task_0_final_assembly",
-        "task_0_subnet_1",
-        "task_0_subnet_2",
         "task_1",
-        "task_1_final_assembly",
-        "task_1_subnet_1",
-        "task_1_subnet_2",
         "task_2",
-        "task_2_final_assembly",
-        "task_2_subnet_1",
-        "task_2_subnet_2",
-        "task_2_subnet_3",
         "task_3",
-        "task_3_final_assembly",
-        "task_3_subnet_1",
-        "task_3_subnet_2",
-        "task_3_subnet_3",
         "task_4",
-        "task_4_final_assembly",
-        "task_4_subnet_1",
-        "task_4_subnet_2",
-        "task_4_subnet_3",
-        "task_4_subnet_4",
-        "task_5",
-        "task_5_final_assembly",
-        "task_5_subnet_1",
-        "task_5_subnet_2",
-        "task_5_subnet_3",
-        "task_5_subnet_4"
+        "task_5"
       ],
       "items": [
         {
           "item_id": "task_0",
           "difficulty": 0.6,
-          "discrimination": 0.7153,
+          "discrimination": 0.5002,
           "trial_variance": 0.0533
-        },
-        {
-          "item_id": "task_0_final_assembly",
-          "difficulty": 0.4,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "task_0_subnet_1",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "task_0_subnet_2",
-          "difficulty": 0.4667,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0667
         },
         {
           "item_id": "task_1",
           "difficulty": 0.5,
-          "discrimination": 0.7153,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "task_1_final_assembly",
-          "difficulty": 0.4,
-          "discrimination": 0.7153,
-          "trial_variance": 0.12
-        },
-        {
-          "item_id": "task_1_subnet_1",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "task_1_subnet_2",
-          "difficulty": 0.5333,
-          "discrimination": 0.7153,
+          "discrimination": 0.5002,
           "trial_variance": 0.08
         },
         {
           "item_id": "task_2",
           "difficulty": 0.2667,
-          "discrimination": 0.8555,
+          "discrimination": 0.9481,
           "trial_variance": 0.04
-        },
-        {
-          "item_id": "task_2_final_assembly",
-          "difficulty": 0.4667,
-          "discrimination": 0.7153,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "task_2_subnet_1",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "task_2_subnet_2",
-          "difficulty": 0.9333,
-          "discrimination": null,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "task_2_subnet_3",
-          "difficulty": 0.6333,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0267
         },
         {
           "item_id": "task_3",
           "difficulty": 0.4333,
-          "discrimination": 0.7153,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "task_3_final_assembly",
-          "difficulty": 0.3,
-          "discrimination": 0.2822,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "task_3_subnet_1",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "task_3_subnet_2",
-          "difficulty": 0.6333,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "task_3_subnet_3",
-          "difficulty": 0.6333,
-          "discrimination": 0.5503,
+          "discrimination": 0.5002,
           "trial_variance": 0.1067
         },
         {
           "item_id": "task_4",
           "difficulty": 0.2,
-          "discrimination": 0.5233,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "task_4_final_assembly",
-          "difficulty": 0.3333,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "task_4_subnet_1",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "task_4_subnet_2",
-          "difficulty": 0.4,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "task_4_subnet_3",
-          "difficulty": 0.7667,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "task_4_subnet_4",
-          "difficulty": 0.4333,
-          "discrimination": 0.3801,
+          "discrimination": 0.5044,
           "trial_variance": 0.08
         },
         {
           "item_id": "task_5",
           "difficulty": 0.2333,
-          "discrimination": 0.5233,
+          "discrimination": 0.5044,
           "trial_variance": 0.0533
-        },
-        {
-          "item_id": "task_5_final_assembly",
-          "difficulty": 0.4,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "task_5_subnet_1",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "task_5_subnet_2",
-          "difficulty": 0.6667,
-          "discrimination": 0.3546,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "task_5_subnet_3",
-          "difficulty": 0.7333,
-          "discrimination": null,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "task_5_subnet_4",
-          "difficulty": 0.6667,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0
         }
       ]
     },
     "retro-L1": {
-      "kept": 16,
-      "total": 58,
+      "kept": 4,
+      "total": 8,
       "item_ids": [
-        "make_1_lvl1-build_complete_route",
-        "make_2_lvl1-apply_template-1",
-        "make_2_lvl1-template_search-1",
-        "make_3_lvl1-apply_template-1",
-        "make_4_lvl1-apply_template-1",
-        "make_4_lvl1-build_complete_route",
-        "make_4_lvl1-template_search-1",
-        "make_5_lvl1",
-        "make_5_lvl1-apply_template-1",
-        "make_5_lvl1-apply_template-2",
-        "make_5_lvl1-apply_template-3",
-        "make_6_lvl1",
-        "make_6_lvl1-template_search-2",
-        "make_6_lvl1-template_search-3",
-        "make_8_lvl1-apply_template-3",
-        "make_8_lvl1-build_complete_route"
+        "make_1_lvl1",
+        "make_2_lvl1",
+        "make_4_lvl1",
+        "make_8_lvl1"
       ],
       "items": [
         {
-          "item_id": "make_8_lvl1-apply_template-3",
-          "difficulty": 0.7333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "make_5_lvl1",
-          "difficulty": 0.6,
-          "discrimination": 0.1401,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "make_5_lvl1-apply_template-2",
-          "difficulty": 0.5,
-          "discrimination": 0.2747,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "make_1_lvl1-build_complete_route",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "make_8_lvl1-build_complete_route",
-          "difficulty": 0.6,
-          "discrimination": null,
-          "trial_variance": 0.12
-        },
-        {
-          "item_id": "make_5_lvl1-apply_template-3",
-          "difficulty": 0.4,
-          "discrimination": 0.7355,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "make_6_lvl1",
-          "difficulty": 0.8333,
-          "discrimination": 0.3801,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "make_4_lvl1-template_search-1",
-          "difficulty": 0.9,
-          "discrimination": null,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "make_2_lvl1-apply_template-1",
-          "difficulty": 0.8333,
-          "discrimination": null,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "make_4_lvl1-build_complete_route",
-          "difficulty": 0.8667,
-          "discrimination": null,
+          "item_id": "make_1_lvl1",
+          "difficulty": 0.0333,
+          "discrimination": -0.3576,
           "trial_variance": 0.0267
         },
         {
-          "item_id": "make_3_lvl1-apply_template-1",
+          "item_id": "make_8_lvl1",
+          "difficulty": 0.8,
+          "discrimination": 0.5226,
+          "trial_variance": 0.0267
+        },
+        {
+          "item_id": "make_4_lvl1",
           "difficulty": 0.8333,
-          "discrimination": 0.5503,
+          "discrimination": 0.5226,
           "trial_variance": 0.0
         },
         {
-          "item_id": "make_4_lvl1-apply_template-1",
-          "difficulty": 0.9667,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "make_5_lvl1-apply_template-1",
-          "difficulty": 0.9333,
-          "discrimination": null,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "make_2_lvl1-template_search-1",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "make_6_lvl1-template_search-2",
-          "difficulty": 0.9667,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "make_6_lvl1-template_search-3",
-          "difficulty": 1.0,
-          "discrimination": null,
+          "item_id": "make_2_lvl1",
+          "difficulty": 0.8333,
+          "discrimination": 0.5226,
           "trial_variance": 0.0
         }
       ]
     },
     "retro-L2": {
-      "kept": 15,
-      "total": 58,
+      "kept": 4,
+      "total": 8,
       "item_ids": [
         "make_1_lvl2",
-        "make_1_lvl2-apply_template-1",
-        "make_2_lvl2-apply_template-1",
-        "make_2_lvl2-template_search-1",
-        "make_3_lvl2-apply_template-1",
-        "make_4_lvl2-apply_template-1",
-        "make_5_lvl2-apply_template-1",
-        "make_5_lvl2-apply_template-4",
-        "make_5_lvl2-template_search-5",
-        "make_6_lvl2-apply_template-3",
-        "make_6_lvl2-template_search-1",
-        "make_7_lvl2-apply_template-3",
-        "make_8_lvl2-build_complete_route",
-        "make_8_lvl2-template_search-3",
-        "make_8_lvl2-template_search-5"
+        "make_6_lvl2",
+        "make_7_lvl2",
+        "make_8_lvl2"
       ],
       "items": [
         {
-          "item_id": "make_1_lvl2-apply_template-1",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "make_8_lvl2-template_search-5",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "make_6_lvl2-apply_template-3",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "make_8_lvl2-build_complete_route",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
+          "item_id": "make_6_lvl2",
+          "difficulty": 0.0333,
+          "discrimination": -0.2751,
+          "trial_variance": 0.0267
         },
         {
           "item_id": "make_1_lvl2",
@@ -1069,75 +284,35 @@
           "trial_variance": 0.0
         },
         {
-          "item_id": "make_8_lvl2-template_search-3",
-          "difficulty": 0.1429,
-          "discrimination": 0.1332,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "make_7_lvl2-apply_template-3",
-          "difficulty": 0.3143,
-          "discrimination": 0.5998,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "make_5_lvl2-template_search-5",
-          "difficulty": 0.2286,
-          "discrimination": 0.8555,
+          "item_id": "make_7_lvl2",
+          "difficulty": 0.3,
+          "discrimination": 0.6274,
           "trial_variance": 0.08
         },
         {
-          "item_id": "make_6_lvl2-template_search-1",
-          "difficulty": 0.2857,
-          "discrimination": -0.139,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "make_5_lvl2-apply_template-4",
-          "difficulty": 0.2857,
-          "discrimination": 0.7355,
-          "trial_variance": 0.1333
-        },
-        {
-          "item_id": "make_3_lvl2-apply_template-1",
-          "difficulty": 0.5714,
-          "discrimination": 0.5503,
-          "trial_variance": 0.12
-        },
-        {
-          "item_id": "make_2_lvl2-template_search-1",
-          "difficulty": 0.7143,
-          "discrimination": null,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "make_2_lvl2-apply_template-1",
-          "difficulty": 0.6286,
-          "discrimination": 0.5503,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "make_5_lvl2-apply_template-1",
-          "difficulty": 0.9714,
-          "discrimination": null,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "make_4_lvl2-apply_template-1",
-          "difficulty": 0.5714,
-          "discrimination": -0.5262,
-          "trial_variance": 0.0667
+          "item_id": "make_8_lvl2",
+          "difficulty": 0.0667,
+          "discrimination": 0.5667,
+          "trial_variance": 0.04
         }
       ]
     },
     "retro-L3": {
-      "kept": 2,
+      "kept": 4,
       "total": 8,
       "item_ids": [
         "make_1_lvl3",
-        "make_8_lvl3"
+        "make_3_lvl3",
+        "make_4_lvl3",
+        "make_5_lvl3"
       ],
       "items": [
+        {
+          "item_id": "make_3_lvl3",
+          "difficulty": 0.0,
+          "discrimination": null,
+          "trial_variance": 0.0
+        },
         {
           "item_id": "make_1_lvl3",
           "difficulty": 0.0,
@@ -1145,575 +320,231 @@
           "trial_variance": 0.0
         },
         {
-          "item_id": "make_8_lvl3",
-          "difficulty": 0.2333,
-          "discrimination": 0.3964,
-          "trial_variance": 0.0933
+          "item_id": "make_5_lvl3",
+          "difficulty": 0.0667,
+          "discrimination": 0.4654,
+          "trial_variance": 0.0533
+        },
+        {
+          "item_id": "make_4_lvl3",
+          "difficulty": 0.0333,
+          "discrimination": 0.5667,
+          "trial_variance": 0.0267
         }
       ]
     },
     "spectra-L1": {
-      "kept": 20,
-      "total": 220,
+      "kept": 7,
+      "total": 20,
       "item_ids": [
-        "00_0000_orgsyn_000_0000_subtask_7",
-        "10_15227_orgsyn_084_0011_sub1_subtask_9",
-        "10_15227_orgsyn_084_0011_sub3_subtask_3",
+        "00_0000_orgsyn_000_0000",
+        "10_15227_orgsyn_084_0011_sub3",
         "10_15227_orgsyn_084_0215",
-        "10_15227_orgsyn_096_0036_subtask_3",
-        "10_15227_orgsyn_096_0036_subtask_6",
-        "10_15227_orgsyn_096_0245",
-        "10_15227_orgsyn_096_0245_subtask_1",
-        "10_15227_orgsyn_096_0245_subtask_6",
-        "10_15227_orgsyn_096_0245_subtask_8",
-        "10_15227_orgsyn_101_0327_subtask_10",
-        "10_15227_orgsyn_102_0001_subtask_7",
-        "10_15227_orgsyn_102_0086_subtask_10",
-        "10_15227_orgsyn_102_0086_subtask_2",
-        "10_15227_orgsyn_102_0086_subtask_4",
-        "10_15227_orgsyn_102_0114_subtask_10",
-        "11_11111_orgsyn_111_1111_subtask_7",
-        "33_33333_orgsyn_333_3333_subtask_9",
-        "55_55555_orgsyn_555_5555",
-        "66_66666_orgsyn_666_6666_subtask_10"
+        "10_15227_orgsyn_084_0317m",
+        "10_15227_orgsyn_102_0001",
+        "10_15227_orgsyn_102_0086",
+        "33_33333_orgsyn_333_3333"
       ],
       "items": [
         {
-          "item_id": "10_15227_orgsyn_096_0245_subtask_1",
-          "difficulty": 0.1,
-          "discrimination": 0.5262,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "66_66666_orgsyn_666_6666_subtask_10",
+          "item_id": "10_15227_orgsyn_102_0001",
           "difficulty": 0.0667,
-          "discrimination": 0.5559,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "55_55555_orgsyn_555_5555",
-          "difficulty": 0.1333,
-          "discrimination": 0.8555,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "10_15227_orgsyn_096_0245",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_102_0086_subtask_10",
-          "difficulty": 0.1,
-          "discrimination": 0.5233,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "10_15227_orgsyn_102_0086_subtask_4",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
+          "discrimination": 0.9481,
+          "trial_variance": 0.0533
         },
         {
           "item_id": "10_15227_orgsyn_084_0215",
           "difficulty": 0.0333,
-          "discrimination": 0.5559,
+          "discrimination": 0.6327,
           "trial_variance": 0.0267
         },
         {
-          "item_id": "10_15227_orgsyn_102_0114_subtask_10",
+          "item_id": "33_33333_orgsyn_333_3333",
+          "difficulty": 0.1,
+          "discrimination": 0.9481,
+          "trial_variance": 0.0667
+        },
+        {
+          "item_id": "10_15227_orgsyn_084_0317m",
+          "difficulty": 0.1,
+          "discrimination": 0.5044,
+          "trial_variance": 0.08
+        },
+        {
+          "item_id": "00_0000_orgsyn_000_0000",
           "difficulty": 0.4333,
-          "discrimination": 0.5503,
-          "trial_variance": 0.1867
+          "discrimination": 0.8611,
+          "trial_variance": 0.04
         },
         {
-          "item_id": "10_15227_orgsyn_101_0327_subtask_10",
+          "item_id": "10_15227_orgsyn_084_0011_sub3",
+          "difficulty": 0.3,
+          "discrimination": 0.9481,
+          "trial_variance": 0.0267
+        },
+        {
+          "item_id": "10_15227_orgsyn_102_0086",
           "difficulty": 0.3667,
-          "discrimination": 0.5503,
-          "trial_variance": 0.1733
-        },
-        {
-          "item_id": "10_15227_orgsyn_102_0086_subtask_2",
-          "difficulty": 0.4,
-          "discrimination": -0.1592,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "33_33333_orgsyn_333_3333_subtask_9",
-          "difficulty": 0.3667,
-          "discrimination": -0.8555,
-          "trial_variance": 0.1467
-        },
-        {
-          "item_id": "10_15227_orgsyn_102_0001_subtask_7",
-          "difficulty": 0.2,
-          "discrimination": -0.7355,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "10_15227_orgsyn_096_0036_subtask_3",
-          "difficulty": 0.6333,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "10_15227_orgsyn_084_0011_sub3_subtask_3",
-          "difficulty": 0.6333,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "10_15227_orgsyn_096_0245_subtask_6",
-          "difficulty": 0.7667,
-          "discrimination": 0.3546,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "10_15227_orgsyn_096_0245_subtask_8",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "11_11111_orgsyn_111_1111_subtask_7",
-          "difficulty": 0.6667,
-          "discrimination": 0.5503,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "10_15227_orgsyn_084_0011_sub1_subtask_9",
-          "difficulty": 0.8333,
-          "discrimination": null,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "00_0000_orgsyn_000_0000_subtask_7",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_096_0036_subtask_6",
-          "difficulty": 0.7667,
-          "discrimination": 0.5503,
-          "trial_variance": 0.0533
+          "discrimination": 0.8611,
+          "trial_variance": 0.0667
         }
       ]
     },
     "spectra-L2": {
-      "kept": 20,
-      "total": 220,
+      "kept": 6,
+      "total": 20,
       "item_ids": [
         "00_0000_orgsyn_000_0000",
-        "00_0000_orgsyn_000_0000_subtask_5",
         "10_15227_orgsyn_084_0011_sub2",
-        "10_15227_orgsyn_084_0011_sub2_subtask_4",
-        "10_15227_orgsyn_084_0011_sub2_subtask_5",
-        "10_15227_orgsyn_084_0011_sub2_subtask_6",
-        "10_15227_orgsyn_084_0077_subtask_4",
-        "10_15227_orgsyn_084_0215_subtask_5",
-        "10_15227_orgsyn_084_0215_subtask_7",
+        "10_15227_orgsyn_084_0011_sub3",
+        "10_15227_orgsyn_084_0215",
         "10_15227_orgsyn_084_0317m",
-        "10_15227_orgsyn_102_0001_subtask_2",
-        "10_15227_orgsyn_102_0001_subtask_5",
-        "10_15227_orgsyn_102_0001_subtask_7",
-        "22_22222_orgsyn_222_2222_subtask_4",
-        "22_22222_orgsyn_222_2222_subtask_5",
-        "33_33333_orgsyn_333_3333_subtask_7",
-        "66_66666_orgsyn_666_6666_subtask_2",
-        "66_66666_orgsyn_666_6666_subtask_3",
-        "77_77777_orgsyn_777_7777_subtask_1",
-        "88_88888_orgsyn_888_8888_subtask_7"
+        "55_55555_orgsyn_555_5555"
       ],
       "items": [
         {
-          "item_id": "10_15227_orgsyn_084_0011_sub2_subtask_6",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_084_0215_subtask_5",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_084_0011_sub2_subtask_5",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
           "item_id": "10_15227_orgsyn_084_0317m",
           "difficulty": 0.0333,
-          "discrimination": 0.5559,
+          "discrimination": 0.6327,
           "trial_variance": 0.0267
         },
         {
-          "item_id": "00_0000_orgsyn_000_0000_subtask_5",
+          "item_id": "10_15227_orgsyn_084_0215",
           "difficulty": 0.0,
           "discrimination": null,
           "trial_variance": 0.0
         },
         {
-          "item_id": "22_22222_orgsyn_222_2222_subtask_4",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_102_0001_subtask_5",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
+          "item_id": "55_55555_orgsyn_555_5555",
+          "difficulty": 0.0333,
+          "discrimination": 0.5667,
+          "trial_variance": 0.0267
         },
         {
           "item_id": "10_15227_orgsyn_084_0011_sub2",
           "difficulty": 0.1667,
-          "discrimination": 0.8555,
+          "discrimination": 0.9481,
           "trial_variance": 0.0533
-        },
-        {
-          "item_id": "88_88888_orgsyn_888_8888_subtask_7",
-          "difficulty": 0.1333,
-          "discrimination": 0.139,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "77_77777_orgsyn_777_7777_subtask_1",
-          "difficulty": 0.2,
-          "discrimination": 0.1155,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "66_66666_orgsyn_666_6666_subtask_2",
-          "difficulty": 0.4667,
-          "discrimination": 0.7153,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "10_15227_orgsyn_102_0001_subtask_7",
-          "difficulty": 0.1667,
-          "discrimination": -0.5503,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "22_22222_orgsyn_222_2222_subtask_5",
-          "difficulty": 0.4,
-          "discrimination": 0.3013,
-          "trial_variance": 0.04
         },
         {
           "item_id": "00_0000_orgsyn_000_0000",
           "difficulty": 0.4,
-          "discrimination": 0.7153,
+          "discrimination": 0.5002,
           "trial_variance": 0.0533
         },
         {
-          "item_id": "66_66666_orgsyn_666_6666_subtask_3",
-          "difficulty": 0.6667,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_102_0001_subtask_2",
-          "difficulty": 0.6667,
-          "discrimination": 0.7153,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_084_0011_sub2_subtask_4",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "10_15227_orgsyn_084_0077_subtask_4",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "33_33333_orgsyn_333_3333_subtask_7",
-          "difficulty": 0.9,
-          "discrimination": null,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "10_15227_orgsyn_084_0215_subtask_7",
-          "difficulty": 0.9667,
-          "discrimination": null,
+          "item_id": "10_15227_orgsyn_084_0011_sub3",
+          "difficulty": 0.3,
+          "discrimination": 0.9481,
           "trial_variance": 0.0267
         }
       ]
     },
     "wetlab-L1": {
-      "kept": 9,
-      "total": 60,
+      "kept": 4,
+      "total": 10,
       "item_ids": [
-        "qualysis_lvl1_01_sub4",
-        "qualysis_lvl1_01_sub5",
-        "qualysis_lvl1_02_sub1",
-        "qualysis_lvl1_04_sub1",
-        "qualysis_lvl1_04_sub2",
+        "qualysis_lvl1_04",
         "qualysis_lvl1_06",
-        "qualysis_lvl1_07_sub1",
-        "qualysis_lvl1_09_sub2",
-        "qualysis_lvl1_10"
+        "qualysis_lvl1_07",
+        "qualysis_lvl1_08"
       ],
       "items": [
         {
-          "item_id": "qualysis_lvl1_04_sub1",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
+          "item_id": "qualysis_lvl1_04",
+          "difficulty": 0.1667,
+          "discrimination": 0.8611,
+          "trial_variance": 0.0933
         },
         {
-          "item_id": "qualysis_lvl1_09_sub2",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "qualysis_lvl1_02_sub1",
-          "difficulty": 0.0,
-          "discrimination": null,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "qualysis_lvl1_01_sub5",
-          "difficulty": 0.4,
-          "discrimination": 0.3546,
-          "trial_variance": 0.16
+          "item_id": "qualysis_lvl1_08",
+          "difficulty": 0.0667,
+          "discrimination": 0.5667,
+          "trial_variance": 0.04
         },
         {
           "item_id": "qualysis_lvl1_06",
           "difficulty": 0.3667,
-          "discrimination": 0.7153,
+          "discrimination": 0.5002,
           "trial_variance": 0.08
         },
         {
-          "item_id": "qualysis_lvl1_04_sub2",
-          "difficulty": 0.2333,
-          "discrimination": 0.1401,
-          "trial_variance": 0.1333
-        },
-        {
-          "item_id": "qualysis_lvl1_10",
-          "difficulty": 0.4333,
-          "discrimination": 0.7355,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "qualysis_lvl1_07_sub1",
+          "item_id": "qualysis_lvl1_07",
           "difficulty": 0.6,
-          "discrimination": -0.2028,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "qualysis_lvl1_01_sub4",
-          "difficulty": 0.4333,
-          "discrimination": 0.3546,
-          "trial_variance": 0.1733
+          "discrimination": 0.5226,
+          "trial_variance": 0.0667
         }
       ]
     },
     "wetlab-L2": {
-      "kept": 13,
-      "total": 80,
+      "kept": 4,
+      "total": 10,
       "item_ids": [
-        "qualysis_lvl2_01_sub1",
-        "qualysis_lvl2_01_sub5",
-        "qualysis_lvl2_02_sub6",
-        "qualysis_lvl2_03_sub7",
+        "qualysis_lvl2_03",
         "qualysis_lvl2_04",
-        "qualysis_lvl2_05",
-        "qualysis_lvl2_05_sub1",
-        "qualysis_lvl2_05_sub4",
-        "qualysis_lvl2_06_sub5",
-        "qualysis_lvl2_08_sub4",
-        "qualysis_lvl2_09_sub1",
-        "qualysis_lvl2_09_sub2",
-        "qualysis_lvl2_10_sub3"
+        "qualysis_lvl2_07",
+        "qualysis_lvl2_09"
       ],
       "items": [
         {
-          "item_id": "qualysis_lvl2_08_sub4",
-          "difficulty": 0.0333,
-          "discrimination": -0.5503,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "qualysis_lvl2_05_sub4",
-          "difficulty": 0.1667,
-          "discrimination": 0.1401,
-          "trial_variance": 0.12
-        },
-        {
-          "item_id": "qualysis_lvl2_04",
-          "difficulty": 0.2,
-          "discrimination": 0.0191,
-          "trial_variance": 0.12
-        },
-        {
-          "item_id": "qualysis_lvl2_03_sub7",
+          "item_id": "qualysis_lvl2_03",
           "difficulty": 0.0,
           "discrimination": null,
           "trial_variance": 0.0
         },
         {
-          "item_id": "qualysis_lvl2_05_sub1",
-          "difficulty": 0.2333,
-          "discrimination": 0.1332,
-          "trial_variance": 0.0933
+          "item_id": "qualysis_lvl2_07",
+          "difficulty": 0.0667,
+          "discrimination": 0.9481,
+          "trial_variance": 0.0533
         },
         {
-          "item_id": "qualysis_lvl2_05",
-          "difficulty": 0.3667,
-          "discrimination": 0.5233,
-          "trial_variance": 0.0267
+          "item_id": "qualysis_lvl2_04",
+          "difficulty": 0.2,
+          "discrimination": -0.1653,
+          "trial_variance": 0.12
         },
         {
-          "item_id": "qualysis_lvl2_01_sub1",
+          "item_id": "qualysis_lvl2_09",
           "difficulty": 0.3333,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0
-        },
-        {
-          "item_id": "qualysis_lvl2_02_sub6",
-          "difficulty": 0.4,
-          "discrimination": 0.9577,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "qualysis_lvl2_10_sub3",
-          "difficulty": 0.5667,
-          "discrimination": 0.5503,
+          "discrimination": 0.6306,
           "trial_variance": 0.1333
-        },
-        {
-          "item_id": "qualysis_lvl2_06_sub5",
-          "difficulty": 0.8667,
-          "discrimination": null,
-          "trial_variance": 0.0933
-        },
-        {
-          "item_id": "qualysis_lvl2_01_sub5",
-          "difficulty": 0.8333,
-          "discrimination": null,
-          "trial_variance": 0.1067
-        },
-        {
-          "item_id": "qualysis_lvl2_09_sub2",
-          "difficulty": 0.5667,
-          "discrimination": 0.5503,
-          "trial_variance": 0.1467
-        },
-        {
-          "item_id": "qualysis_lvl2_09_sub1",
-          "difficulty": 1.0,
-          "discrimination": null,
-          "trial_variance": 0.0
         }
       ]
     },
     "wetlab-L3": {
-      "kept": 13,
-      "total": 80,
+      "kept": 4,
+      "total": 10,
       "item_ids": [
-        "qualysis_lvl3_01_sub5",
-        "qualysis_lvl3_02_sub6",
-        "qualysis_lvl3_03",
-        "qualysis_lvl3_03_sub5",
-        "qualysis_lvl3_05_sub6",
-        "qualysis_lvl3_07",
-        "qualysis_lvl3_08_sub1",
-        "qualysis_lvl3_08_sub5",
-        "qualysis_lvl3_08_sub6",
-        "qualysis_lvl3_08_sub7",
-        "qualysis_lvl3_09_sub6",
-        "qualysis_lvl3_10",
-        "qualysis_lvl3_10_sub6"
+        "qualysis_lvl3_04",
+        "qualysis_lvl3_05",
+        "qualysis_lvl3_08",
+        "qualysis_lvl3_09"
       ],
       "items": [
         {
-          "item_id": "qualysis_lvl3_07",
-          "difficulty": 0.1,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "qualysis_lvl3_08_sub7",
-          "difficulty": 0.0667,
-          "discrimination": 0.5559,
-          "trial_variance": 0.04
-        },
-        {
-          "item_id": "qualysis_lvl3_03",
-          "difficulty": 0.1,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "qualysis_lvl3_10",
-          "difficulty": 0.1,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0667
-        },
-        {
-          "item_id": "qualysis_lvl3_08_sub5",
-          "difficulty": 0.3333,
-          "discrimination": 0.8555,
+          "item_id": "qualysis_lvl3_05",
+          "difficulty": 0.0,
+          "discrimination": null,
           "trial_variance": 0.0
         },
         {
-          "item_id": "qualysis_lvl3_08_sub6",
-          "difficulty": 0.3667,
-          "discrimination": 0.1401,
-          "trial_variance": 0.08
-        },
-        {
-          "item_id": "qualysis_lvl3_10_sub6",
-          "difficulty": 0.2667,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0533
-        },
-        {
-          "item_id": "qualysis_lvl3_03_sub5",
-          "difficulty": 0.3,
-          "discrimination": 0.8555,
-          "trial_variance": 0.0267
-        },
-        {
-          "item_id": "qualysis_lvl3_05_sub6",
-          "difficulty": 0.6667,
+          "item_id": "qualysis_lvl3_08",
+          "difficulty": 0.0,
           "discrimination": null,
-          "trial_variance": 0.1733
+          "trial_variance": 0.0
         },
         {
-          "item_id": "qualysis_lvl3_01_sub5",
-          "difficulty": 0.7333,
-          "discrimination": null,
-          "trial_variance": 0.1733
-        },
-        {
-          "item_id": "qualysis_lvl3_09_sub6",
-          "difficulty": 0.7667,
-          "discrimination": null,
-          "trial_variance": 0.1333
-        },
-        {
-          "item_id": "qualysis_lvl3_02_sub6",
-          "difficulty": 0.8667,
-          "discrimination": null,
+          "item_id": "qualysis_lvl3_09",
+          "difficulty": 0.1,
+          "discrimination": 0.9481,
           "trial_variance": 0.0667
         },
         {
-          "item_id": "qualysis_lvl3_08_sub1",
-          "difficulty": 0.4667,
-          "discrimination": 0.3546,
-          "trial_variance": 0.1467
+          "item_id": "qualysis_lvl3_04",
+          "difficulty": 0.2,
+          "discrimination": 0.9481,
+          "trial_variance": 0.0667
         }
       ]
     }

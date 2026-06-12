@@ -4,7 +4,7 @@
 
 ## Size
 
-- Tasks kept: 225 / 901 (0.2497)
+- Tasks kept: 58 / 115 (0.5043)
 - Scopes: 17
 
 ## Metrics
@@ -14,10 +14,10 @@
 - Kendall tau (overall): 1.0000
 - Spearman (overall): 1.0000
 - Ranking inversions: 0
-- Max |env delta|: 0.0955
-- Mean |env delta|: 0.0154
+- Max |env delta|: 0.2500
+- Mean |env delta|: 0.0413
 - Env×system pairs over size-aware tolerance: 0/48
-- (diagnostic) scope×system pairs over base tol: 24/102, max |Δ per pair| 0.2500
+- (diagnostic) scope×system pairs over base tol: 31/102, max |Δ per pair| 0.3750
 
 
 ### Average score (secondary)
@@ -25,7 +25,7 @@
 - Kendall tau (overall): 1.0000
 - Spearman (overall): 1.0000
 - Ranking inversions: 0
-- Max |env delta|: 0.0818
-- Mean |env delta|: 0.0115
+- Max |env delta|: 0.2000
+- Mean |env delta|: 0.0242
 - Env×system pairs over size-aware tolerance: 0/48
-- (diagnostic) scope×system pairs over base tol: 24/102, max |Δ per pair| 0.2000
+- (diagnostic) scope×system pairs over base tol: 20/102, max |Δ per pair| 0.3250

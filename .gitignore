@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 data/
+!src/corral_mini/data/
 .env
 .pytest_cache/
 

@@ -1,0 +1,155 @@
+{
+  "_source": "corral/tasks/*/environments/level_*/tasks_json (canonical task definitions)",
+  "_note": "task-level (parent) IDs; subtasks_json excluded",
+  "scopes": {
+    "afm-L1": [
+      "afm_experiment_level_1"
+    ],
+    "afm-L2": [
+      "afm_experiment_level_2"
+    ],
+    "afm-L3": [
+      "afm_experiment_level_3"
+    ],
+    "afm-L4": [
+      "afm_experiment_level_4"
+    ],
+    "catalyst-L1": [
+      "cu2o_workflow",
+      "si_workflow",
+      "tio2_workflow"
+    ],
+    "md-L1": [
+      "aluminum_surface_energy_1",
+      "na2sio3_quenching_1",
+      "silicon_melting_1"
+    ],
+    "md-L2": [
+      "aluminum_surface_energy_2",
+      "silicon_melting_2"
+    ],
+    "ml-L1": [
+      "ml_nitrides",
+      "ml_oxides",
+      "ml_sulphides"
+    ],
+    "resistor-L1": [
+      "task_0",
+      "task_1",
+      "task_2",
+      "task_3",
+      "task_4",
+      "task_5"
+    ],
+    "spectra-L1": [
+      "00_0000_orgsyn_000_0000",
+      "10_15227_orgsyn_084_0011_sub1",
+      "10_15227_orgsyn_084_0011_sub2",
+      "10_15227_orgsyn_084_0011_sub3",
+      "10_15227_orgsyn_084_0077",
+      "10_15227_orgsyn_084_0215",
+      "10_15227_orgsyn_084_0317m",
+      "10_15227_orgsyn_096_0036",
+      "10_15227_orgsyn_096_0245",
+      "10_15227_orgsyn_101_0327",
+      "10_15227_orgsyn_102_0001",
+      "10_15227_orgsyn_102_0086",
+      "10_15227_orgsyn_102_0114",
+      "11_11111_orgsyn_111_1111",
+      "22_22222_orgsyn_222_2222",
+      "33_33333_orgsyn_333_3333",
+      "55_55555_orgsyn_555_5555",
+      "66_66666_orgsyn_666_6666",
+      "77_77777_orgsyn_777_7777",
+      "88_88888_orgsyn_888_8888"
+    ],
+    "spectra-L2": [
+      "00_0000_orgsyn_000_0000",
+      "10_15227_orgsyn_084_0011_sub1",
+      "10_15227_orgsyn_084_0011_sub2",
+      "10_15227_orgsyn_084_0011_sub3",
+      "10_15227_orgsyn_084_0077",
+      "10_15227_orgsyn_084_0215",
+      "10_15227_orgsyn_084_0317m",
+      "10_15227_orgsyn_096_0036",
+      "10_15227_orgsyn_096_0245",
+      "10_15227_orgsyn_101_0327",
+      "10_15227_orgsyn_102_0001",
+      "10_15227_orgsyn_102_0086",
+      "10_15227_orgsyn_102_0114",
+      "11_11111_orgsyn_111_1111",
+      "22_22222_orgsyn_222_2222",
+      "33_33333_orgsyn_333_3333",
+      "55_55555_orgsyn_555_5555",
+      "66_66666_orgsyn_666_6666",
+      "77_77777_orgsyn_777_7777",
+      "88_88888_orgsyn_888_8888"
+    ],
+    "retro-L1": [
+      "make_1_lvl1",
+      "make_2_lvl1",
+      "make_3_lvl1",
+      "make_4_lvl1",
+      "make_5_lvl1",
+      "make_6_lvl1",
+      "make_7_lvl1",
+      "make_8_lvl1"
+    ],
+    "retro-L2": [
+      "make_1_lvl2",
+      "make_2_lvl2",
+      "make_3_lvl2",
+      "make_4_lvl2",
+      "make_5_lvl2",
+      "make_6_lvl2",
+      "make_7_lvl2",
+      "make_8_lvl2"
+    ],
+    "retro-L3": [
+      "make_1_lvl3",
+      "make_2_lvl3",
+      "make_3_lvl3",
+      "make_4_lvl3",
+      "make_5_lvl3",
+      "make_6_lvl3",
+      "make_7_lvl3",
+      "make_8_lvl3"
+    ],
+    "wetlab-L1": [
+      "qualysis_lvl1_01",
+      "qualysis_lvl1_02",
+      "qualysis_lvl1_03",
+      "qualysis_lvl1_04",
+      "qualysis_lvl1_05",
+      "qualysis_lvl1_06",
+      "qualysis_lvl1_07",
+      "qualysis_lvl1_08",
+      "qualysis_lvl1_09",
+      "qualysis_lvl1_10"
+    ],
+    "wetlab-L2": [
+      "qualysis_lvl2_01",
+      "qualysis_lvl2_02",
+      "qualysis_lvl2_03",
+      "qualysis_lvl2_04",
+      "qualysis_lvl2_05",
+      "qualysis_lvl2_06",
+      "qualysis_lvl2_07",
+      "qualysis_lvl2_08",
+      "qualysis_lvl2_09",
+      "qualysis_lvl2_10"
+    ],
+    "wetlab-L3": [
+      "qualysis_lvl3_01",
+      "qualysis_lvl3_02",
+      "qualysis_lvl3_03",
+      "qualysis_lvl3_04",
+      "qualysis_lvl3_05",
+      "qualysis_lvl3_06",
+      "qualysis_lvl3_07",
+      "qualysis_lvl3_08",
+      "qualysis_lvl3_09",
+      "qualysis_lvl3_10"
+    ]
+  }
+}

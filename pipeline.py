@@ -3,7 +3,7 @@ from pathlib import Path
 import fire
 from loguru import logger
 
-from corral_mini.load import load_reports_cached, flatten_reports
+from corral_mini.load import load_reports_cached, flatten_reports, filter_to_tasks
 from corral_mini.itemstats import compute_item_stats
 from corral_mini.sample import select_items, select_global_uniform
 from corral_mini.validate import validate_fidelity
@@ -67,15 +67,22 @@ def run_pipeline(
     cache_path: str = "data/reports.jsonl",
     output_dir: str = "results",
     verbosity: str | None = "workflow",
-    frac: float = 0.25,
-    protect_max: int = 30,
+    frac: float = 0.50,
+    protect_max: int = 10,
     min_env_keep: int | None = None,
     method: str = "random",
     tolerance: float = 0.05,
     seed: int = 20260611,
     seed_sweep: tuple = (1, 7, 13, 42, 99, 20260611, 2024, 555, 7777, 31415),
+    task_filter: bool = True,
 ) -> dict:
-    """Run load → stats → select → validate → manifest → report → figures.
+    """Run load → task-filter → stats → select → validate → manifest → report → figures.
+
+    Operates at **task granularity**: the raw reports are filtered to the
+    canonical task registry (parent tasks, not subtasks) — 115 tasks total.
+    The 5 small environments (afm, catalyst, md, ml, resistor; each ≤6 tasks)
+    are protected whole by ``protect_max=10``; the 3 large ones (retro, spectra,
+    wetlab) absorb the cut to land the benchmark-level budget near ``frac``.
 
     verbosity defaults to the canonical "workflow" condition; pass None to pool
     all verbosities (not recommended — mixes experimental conditions).
@@ -87,6 +94,8 @@ def run_pipeline(
     output_dir = Path(output_dir)
     reports = load_reports_cached(Path(cache_path))
     long = flatten_reports(reports, verbosity=verbosity)
+    if task_filter:
+        long = filter_to_tasks(long)
 
     stats = compute_item_stats(long)
     selected = select_items(stats, frac=frac, protect_max=protect_max,

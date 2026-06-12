@@ -159,6 +159,41 @@ def plot_tolerance_distribution(selected, out_path: Path, base_tol: float = 0.05
     _save(fig, out_path)
 
 
+def plot_full_vs_mini_run(result: dict, out_path: Path, model_label: str = "") -> None:
+    """Out-of-sample full-vs-mini comparison for a fresh model run.
+
+    Two panels (Pass@5, Average Score): grouped bars of full vs mini score per
+    (environment × agent), with the Kendall-τ and mean \\|Δ\\| annotated. ``result``
+    is the dict returned by ``compare_run.compare_full_vs_mini``.
+    """
+    metrics = [("pass_at_k", "Pass@5"), ("avg_score", "Average Score")]
+    fig, axes = plt.subplots(1, 2, figsize=(la.TWO_COL_WIDTH + 1.0, la.ONE_COL_HEIGHT + 0.8))
+    for ax, (metric, label) in zip(axes, metrics):
+        d = result["metrics"][metric]
+        es = d["env_system"].copy()
+        es["agent"] = es["system"].str.split("|").str[-1]
+        es["row"] = es["env"].astype(str) + "\n" + es["agent"].astype(str)
+        es = es.sort_values(["env", "agent"]).reset_index(drop=True)
+        x = np.arange(len(es))
+        w = 0.38
+        ax.bar(x - w/2, es["score_full"], w, label="full", color="#3a3a34",
+               edgecolor="white")
+        ax.bar(x + w/2, es["score_mini"], w, label="corral-mini", color="#c0763f",
+               edgecolor="white")
+        ax.set_xticks(x)
+        ax.set_xticklabels(es["row"], fontsize=6.5)
+        ax.set_ylim(0, 1.0)
+        ax.set_ylabel(f"mean {label}", fontsize=8)
+        ax.set_title(f"{label}\nτ={d['kendall_tau']:.2f}, mean|Δ|={d['mean_abs_env_delta']:.3f}, "
+                     f"rank {'kept' if d['ranking_preserved'] else 'CHANGED'}", fontsize=8)
+        ax.legend(fontsize=7, loc="upper right")
+    title = "Full vs corral-mini — out-of-sample run"
+    if model_label:
+        title += f" ({model_label})"
+    fig.suptitle(title, fontsize=10, y=1.04)
+    _save(fig, out_path)
+
+
 def plot_strategy_scatter(full, minis_by_strategy: dict, out_path: Path,
                           metric: str = "pass_at_k") -> None:
     """Per scope×system full-vs-mini scatter, **one facet per selection strategy** in a row.
